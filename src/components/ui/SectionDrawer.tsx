@@ -16,14 +16,26 @@ import { ContactSection } from "./sections/ContactSection";
 export function SectionDrawer({ data }: { data: PortfolioData }) {
   const activeStation = usePortfolioStore((s) => s.activeStation);
   const drawerOpen = usePortfolioStore((s) => s.drawerOpen);
+  const drawerAnchor = usePortfolioStore((s) => s.drawerAnchor);
+  const setDrawerAnchor = usePortfolioStore((s) => s.setDrawerAnchor);
   const closeDrawer = usePortfolioStore((s) => s.closeDrawer);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = 0;
+    const container = scrollRef.current;
+    if (!container) return;
+    if (drawerOpen && drawerAnchor) {
+      const targetEl = container.querySelector(`#${drawerAnchor}`);
+      if (targetEl instanceof HTMLElement) {
+        setTimeout(() => {
+          targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+          setDrawerAnchor(null);
+        }, 60);
+        return;
+      }
     }
-  }, [activeStation, drawerOpen]);
+    container.scrollTop = 0;
+  }, [activeStation, drawerOpen, drawerAnchor, setDrawerAnchor]);
 
   if (!drawerOpen || activeStation === "hub") return null;
 

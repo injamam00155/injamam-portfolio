@@ -4,11 +4,13 @@ import { Component, useRef, useState, type ReactNode } from "react";
 import * as THREE from "three";
 import { Canvas } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
+import { Bloom, EffectComposer } from "@react-three/postprocessing";
 import Link from "next/link";
 import { CourtyardBase } from "./CourtyardBase";
 import { Avatar } from "./Avatar";
 import { Stations } from "./Stations";
 import { SceneRig } from "./SceneRig";
+import { Atmosphere } from "./Atmosphere";
 
 class WebGLErrorBoundary extends Component<
   { children: ReactNode },
@@ -44,10 +46,15 @@ class WebGLErrorBoundary extends Component<
   }
 }
 
-export default function PortfolioCanvas() {
+export default function PortfolioCanvas({
+  avatarGlbUrl = null,
+}: {
+  avatarGlbUrl?: string | null;
+}) {
   const overlayRef = useRef<HTMLDivElement>(null);
   const avatarPosRef = useRef(new THREE.Vector3(0, 0, 0.2));
   const [dpr, setDpr] = useState<number | [number, number]>([1, 2]);
+  const [bloomEnabled, setBloomEnabled] = useState(true);
 
   return (
     <WebGLErrorBoundary>
@@ -64,7 +71,10 @@ export default function PortfolioCanvas() {
             onDecline={() => setDpr(1)}
             onIncline={() => setDpr([1, 2])}
             flipflops={3}
-            onFallback={() => setDpr(1)}
+            onFallback={() => {
+              setDpr(1);
+              setBloomEnabled(false);
+            }}
           />
           <Environment resolution={256} frames={1}>
             <Lightformer
@@ -85,9 +95,10 @@ export default function PortfolioCanvas() {
           </Environment>
 
           <SceneRig avatarPosRef={avatarPosRef} />
+          <Atmosphere />
           <CourtyardBase />
           <Stations overlayRef={overlayRef} />
-          <Avatar avatarPosRef={avatarPosRef} />
+          <Avatar avatarPosRef={avatarPosRef} glbUrl={avatarGlbUrl} />
 
           <ContactShadows
             position={[0, 0.01, 0]}
@@ -97,8 +108,18 @@ export default function PortfolioCanvas() {
             far={7}
             frames={1}
           />
+
+          {bloomEnabled && (
+            <EffectComposer multisampling={4}>
+              <Bloom
+                mipmapBlur
+                luminanceThreshold={1.08}
+                intensity={0.42}
+                radius={0.62}
+              />
+            </EffectComposer>
+          )}
         </Canvas>
-        {/* Dedicated portal target for drei <Html> labels (R3F 9 + Drei 10 + React 19 fix) */}
         <div
           ref={overlayRef}
           className="pointer-events-none absolute inset-0 z-10 overflow-hidden"

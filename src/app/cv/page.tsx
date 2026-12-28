@@ -27,33 +27,53 @@ export default function PublicCvPage() {
             Plain View
           </Link>
         </div>
-        <PrintButton />
+        <div className="flex items-center gap-2">
+          {data.site.cvPdfUrl && (
+            <a
+              href={data.site.cvPdfUrl}
+              download="Injamam_ul_Haque_CV.pdf"
+              className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-50"
+            >
+              Download PDF
+            </a>
+          )}
+          <PrintButton />
+        </div>
       </div>
 
       {/* Printable A4 Sheet */}
       <article className="print-surface mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-8 shadow-sm sm:p-10">
-        <header className="border-b border-slate-200 pb-4">
-          <h1 className="font-display text-3xl font-semibold tracking-tight text-slate-900">
-            {data.site.name}
-          </h1>
-          <p className="mt-1 text-sm font-medium text-slate-700">
-            {data.site.headline}
-          </p>
-          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
-            <span>{data.site.location}</span>
-            <a href={`mailto:${data.site.email}`} className="hover:underline">
-              {data.site.email}
-            </a>
-            <a href="https://github.com/injamam00155" className="hover:underline">
-              github.com/injamam00155
-            </a>
-            <a href="https://www.linkedin.com/in/injamam00155/" className="hover:underline">
-              linkedin.com/in/injamam00155
-            </a>
-            <a href={data.research.metrics.orcidUrl} className="hover:underline">
-              ORCID: {data.research.metrics.orcid}
-            </a>
+        <header className="flex items-start justify-between gap-4 border-b border-slate-200 pb-4">
+          <div>
+            <h1 className="font-display text-3xl font-semibold tracking-tight text-slate-900">
+              {data.site.name}
+            </h1>
+            <p className="mt-1 text-sm font-medium text-slate-700">
+              {data.site.headline}
+            </p>
+            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
+              <span>{data.site.location}</span>
+              <a href={`mailto:${data.site.email}`} className="hover:underline">
+                {data.site.email}
+              </a>
+              <a href="https://github.com/injamam00155" className="hover:underline">
+                github.com/injamam00155
+              </a>
+              <a href="https://www.linkedin.com/in/injamam00155/" className="hover:underline">
+                linkedin.com/in/injamam00155
+              </a>
+              <a href={data.research.metrics.orcidUrl} className="hover:underline">
+                ORCID: {data.research.metrics.orcid}
+              </a>
+            </div>
           </div>
+          {data.site.portrait && (
+            <img
+              src={data.site.portrait}
+              alt={data.site.name}
+              className="h-20 w-20 shrink-0 rounded-xl border border-slate-200 object-cover"
+            />
+          )}
         </header>
 
         {/* Summary */}

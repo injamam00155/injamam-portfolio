@@ -1,0 +1,1265 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Von Neumann Simulator</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap');
+:root{
+  --bg:#04080d;--green:#00ffb4;--blue:#38beff;--gold:#ffd700;--purple:#c97cff;
+  --orange:#ff9044;--red:#ff4466;--text:#b8d8e8;--dim:#2e4a58;
+  --cpu-bg:#071810;--cpu-b:#00ffb4;--mem-bg:#060d1a;--mem-b:#38beff;
+  --io-bg:#0e0715;--io-b:#c97cff;
+  --gg:0 0 12px #00ffb450,0 0 24px #00ffb420;
+  --gb:0 0 12px #38beff50,0 0 24px #38beff20;
+  --ggold:0 0 8px #ffd70060;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);font-family:'Share Tech Mono',monospace;color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:16px 10px 40px;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,255,180,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,180,0.03) 1px,transparent 1px);background-size:36px 36px;pointer-events:none;z-index:0;}
+
+h1{font-family:'Orbitron',sans-serif;font-size:clamp(12px,2.2vw,18px);font-weight:900;letter-spacing:.22em;color:var(--green);text-shadow:var(--gg);text-align:center;margin-bottom:3px;position:relative;z-index:1;}
+.sub{font-size:9px;color:var(--dim);letter-spacing:.14em;margin-bottom:14px;text-align:center;position:relative;z-index:1;}
+
+/* ── PROG SELECTOR ── */
+.prog-panel{width:100%;max-width:980px;z-index:1;background:rgba(0,18,8,0.85);border:1px solid rgba(0,255,180,0.18);border-radius:6px;padding:12px 14px;margin-bottom:12px;}
+.panel-hd{font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:.2em;color:var(--green);margin-bottom:8px;}
+.prog-btns{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px;}
+.pb{font-family:'Share Tech Mono',monospace;font-size:9.5px;background:rgba(0,255,180,0.04);border:1px solid rgba(0,255,180,0.2);color:var(--green);padding:5px 10px;border-radius:3px;cursor:pointer;transition:all .2s;}
+.pb:hover,.pb.active{background:rgba(0,255,180,0.1);border-color:var(--green);box-shadow:var(--gg);}
+.prog-desc{font-size:9.5px;color:var(--dim);line-height:1.7;}
+
+/* ── CONTROLS ── */
+.controls{width:100%;max-width:980px;z-index:1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+.btn{font-family:'Share Tech Mono',monospace;font-size:9.5px;letter-spacing:.1em;border:1px solid rgba(0,255,180,0.3);background:rgba(0,255,180,0.05);color:var(--green);padding:6px 12px;border-radius:3px;cursor:pointer;transition:all .2s;}
+.btn:hover{background:rgba(0,255,180,0.12);box-shadow:var(--gg);}
+.btn:disabled{opacity:.3;cursor:not-allowed;}
+.btn.red{border-color:rgba(255,68,102,.3);color:var(--red);background:rgba(255,68,102,.04);}
+.btn.blue-b{border-color:rgba(56,190,255,.3);color:var(--blue);background:rgba(56,190,255,.04);}
+.btn.blue-b:hover{background:rgba(56,190,255,.1);}
+.spd{display:flex;align-items:center;gap:5px;font-size:9px;color:var(--dim);}
+input[type=range]{accent-color:var(--green);width:75px;}
+.sbar{display:flex;align-items:center;gap:6px;font-size:9px;color:var(--dim);margin-left:auto;}
+.sdot{width:6px;height:6px;border-radius:50%;background:var(--dim);transition:all .3s;}
+.sdot.run{background:var(--green);box-shadow:var(--gg);animation:blink 1s infinite;}
+.sdot.done{background:var(--orange);}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.15;}}
+
+/* ── STEP EXPLAINER ── */
+.step-explainer{
+  width:100%;max-width:980px;z-index:1;
+  background:rgba(0,255,180,0.04);border:1px solid rgba(0,255,180,0.25);
+  border-radius:5px;padding:10px 14px;margin-bottom:10px;
+  min-height:46px;transition:all .3s;
+}
+.step-ex-phase{font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:.15em;color:var(--green);margin-bottom:4px;}
+.step-ex-text{font-size:10.5px;color:var(--text);line-height:1.6;}
+.step-ex-text .hl-green{color:var(--green);font-weight:bold;}
+.step-ex-text .hl-blue{color:var(--blue);}
+.step-ex-text .hl-gold{color:var(--gold);}
+.step-ex-text .hl-orange{color:var(--orange);}
+.step-ex-text .hl-purple{color:var(--purple);}
+
+/* ── ARCH CANVAS ── */
+.arch-wrap{width:100%;max-width:980px;z-index:1;position:relative;}
+.arch-grid{display:grid;grid-template-columns:1.85fr 1fr;gap:30px;position:relative;}
+
+/* Arrow SVG overlay */
+#arrowSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:10;overflow:visible;}
+
+/* CPU */
+.cpu-box{background:var(--cpu-bg);border:1.5px solid var(--cpu-b);border-radius:6px;padding:13px 11px;box-shadow:inset 0 0 30px rgba(0,255,180,0.03),0 0 18px rgba(0,255,180,0.08);}
+.box-lbl{font-family:'Orbitron',sans-serif;font-size:8.5px;letter-spacing:.2em;font-weight:700;margin-bottom:9px;padding-bottom:5px;opacity:.8;}
+.cpu-box .box-lbl{color:var(--green);border-bottom:1px solid rgba(0,255,180,0.18);}
+.cpu-inner{display:grid;grid-template-columns:1fr 1fr;gap:22px;padding:0 4px;}
+.cu-shell{border:1px dashed rgba(0,255,180,0.18);border-radius:4px;padding:7px;}
+.cu-hd{font-family:'Orbitron',sans-serif;font-size:7.5px;letter-spacing:.12em;color:rgba(0,255,180,0.4);margin-bottom:6px;}
+.alu-col{display:flex;flex-direction:column;gap:6px;}
+
+/* Register card */
+.reg{background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.07);border-radius:3px;padding:7px 8px 6px;transition:all .3s;position:relative;}
+.reg.green{color:var(--green);border-color:rgba(0,255,180,0.15);}
+.reg.blue{color:var(--blue);border-color:rgba(56,190,255,0.15);}
+
+/* Highlight states */
+.reg.active-src{
+  border-color:var(--gold)!important;
+  background:rgba(255,215,0,0.08)!important;
+  box-shadow:0 0 14px rgba(255,215,0,0.35)!important;
+  animation:pulse-src .5s ease;
+}
+.reg.active-dst{
+  border-color:var(--orange)!important;
+  background:rgba(255,144,68,0.08)!important;
+  box-shadow:0 0 14px rgba(255,144,68,0.35)!important;
+  animation:pulse-dst .5s ease;
+}
+.reg.active-exec{
+  border-color:var(--purple)!important;
+  background:rgba(201,124,255,0.08)!important;
+  box-shadow:0 0 14px rgba(201,124,255,0.35)!important;
+}
+@keyframes pulse-src{0%,100%{transform:scale(1);}40%{transform:scale(1.04);}}
+@keyframes pulse-dst{0%,100%{transform:scale(1);}40%{transform:scale(1.03);}}
+
+.reg-top{display:flex;justify-content:space-between;align-items:baseline;}
+.reg-id{font-family:'Orbitron',sans-serif;font-size:11px;font-weight:700;letter-spacing:.1em;}
+.reg-val{font-size:12px;font-weight:700;color:#fff;letter-spacing:.05em;min-width:50px;text-align:right;transition:color .3s;}
+.reg-val.flash{color:var(--orange);}
+.reg-name{font-size:7.5px;color:var(--dim);margin-top:2px;letter-spacing:.04em;text-transform:uppercase;}
+
+/* RAM */
+.mem-box{background:var(--mem-bg);border:1.5px solid var(--mem-b);border-radius:6px;padding:13px 11px;box-shadow:inset 0 0 25px rgba(56,190,255,0.03),0 0 16px rgba(56,190,255,0.08);}
+.mem-box .box-lbl{color:var(--blue);border-bottom:1px solid rgba(56,190,255,0.18);}
+.ram-badge{display:flex;align-items:center;justify-content:space-between;background:rgba(56,190,255,0.05);border:1.5px solid rgba(56,190,255,0.25);border-radius:3px;padding:6px 8px;margin-bottom:7px;}
+.ram-id{font-family:'Orbitron',sans-serif;font-size:15px;font-weight:700;color:var(--blue);letter-spacing:.15em;}
+.ram-sub{font-size:7px;color:rgba(56,190,255,0.45);text-align:right;line-height:1.5;}
+.mem-table{width:100%;border-collapse:collapse;font-size:9px;}
+.mem-table th{color:var(--dim);font-size:7.5px;letter-spacing:.1em;padding:2px 3px;text-align:left;border-bottom:1px solid rgba(56,190,255,0.08);}
+.mem-table td{padding:3px 4px;border-bottom:1px solid rgba(56,190,255,0.05);color:var(--text);transition:all .3s;}
+.mem-table tr.row-fetch td{background:rgba(255,215,0,0.08)!important;color:var(--gold);}
+.mem-table tr.row-read td{background:rgba(56,190,255,0.1)!important;color:var(--blue);}
+.mem-table tr.row-write td{background:rgba(255,144,68,0.1)!important;color:var(--orange);}
+.addr-c{color:rgba(56,190,255,0.45);width:28px;font-size:8.5px;}
+.tbadge{font-size:7px;padding:1px 4px;border-radius:2px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.07);}
+.ib{border-color:rgba(0,255,180,.2)!important;color:var(--green)!important;}
+.db{border-color:rgba(56,190,255,.2)!important;color:var(--blue)!important;}
+
+/* I/O */
+.io-row{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:11px;}
+.io-unit{background:var(--io-bg);border:1.5px solid var(--io-b);border-radius:6px;padding:11px;box-shadow:0 0 12px rgba(201,124,255,0.07);}
+.io-unit .box-lbl{color:var(--purple);border-bottom:1px solid rgba(201,124,255,0.18);}
+.io-devs{display:flex;gap:5px;flex-wrap:wrap;}
+.iod{background:rgba(201,124,255,0.05);border:1px solid rgba(201,124,255,0.13);border-radius:2px;padding:3px 6px;font-size:8.5px;color:rgba(201,124,255,0.6);}
+.out-val{margin-top:7px;background:rgba(0,0,0,.3);border:1px solid rgba(201,124,255,.13);border-radius:3px;padding:5px 7px;font-size:12px;min-height:26px;color:var(--purple);letter-spacing:.05em;}
+.out-val.lit{color:var(--green);border-color:rgba(0,255,180,.3);box-shadow:var(--gg);}
+
+/* ── SYSTEM BUS — three dedicated lanes ── */
+.bus-stack{display:flex;flex-direction:column;gap:7px;margin:11px 0 3px;padding:10px 12px;border:1px solid rgba(255,255,255,.06);border-radius:6px;background:rgba(4,8,13,.5);}
+.bus-stack-hd{display:flex;justify-content:space-between;font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:.16em;color:var(--dim);margin-bottom:1px;}
+.bus-ends{display:grid;grid-template-columns:172px 1fr 152px;gap:11px;font-family:'Orbitron',sans-serif;font-size:7px;letter-spacing:.1em;color:var(--dim);}
+.bus-ends .be-mid{display:flex;justify-content:space-between;}
+.bus-lane{display:grid;grid-template-columns:172px 1fr 152px;align-items:center;gap:11px;opacity:.45;transition:opacity .3s;}
+.bus-lane.active{opacity:1;}
+.lane-hd{display:flex;align-items:center;gap:7px;}
+.lane-dot{width:10px;height:10px;border-radius:2px;background:var(--lc);box-shadow:0 0 4px var(--lc);flex:none;}
+.lane-name{font-family:'Orbitron',sans-serif;font-size:8.5px;letter-spacing:.08em;color:var(--lc);line-height:1.2;}
+.lane-dir{display:block;font-size:6.5px;letter-spacing:.05em;color:var(--dim);margin-top:1px;}
+.bus-lane.active .lane-dir{color:var(--lc);}
+.lane-track{position:relative;height:9px;}
+.lane-line{position:absolute;top:50%;left:0;right:0;transform:translateY(-50%);height:4px;border-radius:3px;background:rgba(255,255,255,.06);overflow:hidden;transition:background .3s,filter .3s;}
+.bus-lane.active .lane-line{background:linear-gradient(90deg,transparent,var(--lc) 8%,var(--lc) 92%,transparent);filter:drop-shadow(0 0 5px var(--lc));}
+.lane-pulse{position:absolute;top:0;bottom:0;width:38px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.9),transparent);opacity:0;}
+.bus-lane.active.to-right .lane-pulse{opacity:1;animation:pr 1.05s linear infinite;}
+.bus-lane.active.to-left .lane-pulse{opacity:1;animation:pl 1.05s linear infinite;}
+@keyframes pr{from{left:-38px;}to{left:100%;}}
+@keyframes pl{from{left:100%;}to{left:-38px;}}
+.lane-flow{font-family:'Share Tech Mono',monospace;font-size:9.5px;color:var(--dim);text-align:right;letter-spacing:.02em;white-space:nowrap;}
+.bus-lane.active .lane-flow{color:var(--lc);}
+.lane-flow .fl-arrow{font-weight:bold;padding:0 2px;}
+.lane-flow .sig{color:var(--text);font-size:8px;opacity:.85;}
+.lane-flow .idle{opacity:.4;}
+.bus-lane.internal{opacity:.9;}
+.bus-lane.internal .lane-line{opacity:.62;background-image:repeating-linear-gradient(90deg,var(--lc) 0,var(--lc) 7px,transparent 7px,transparent 12px);}
+#lane-address{--lc:#ffd700;}
+#lane-data{--lc:#38beff;}
+#lane-control{--lc:#c97cff;}
+
+/* ── FOOTER ── */
+.site-foot{width:100%;max-width:980px;z-index:1;margin-top:26px;padding-top:18px;border-top:1px solid rgba(0,255,180,0.1);text-align:center;}
+.foot-cr{font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:.28em;color:var(--dim);margin-bottom:5px;}
+.foot-name{font-family:'Orbitron',sans-serif;font-size:15px;font-weight:700;letter-spacing:.14em;color:var(--green);text-shadow:var(--gg);margin-bottom:11px;}
+.foot-links{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-bottom:9px;}
+.foot-links a{display:flex;align-items:center;gap:6px;font-family:'Share Tech Mono',monospace;font-size:10px;text-decoration:none;color:var(--blue);background:rgba(56,190,255,0.05);border:1px solid rgba(56,190,255,0.25);border-radius:4px;padding:6px 11px;transition:all .2s;}
+.foot-links a:hover{background:rgba(56,190,255,0.12);box-shadow:var(--gb);}
+.foot-tag{font-size:8px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase;}
+
+/* ── CLOCK COUNTER ── */
+.clkc{display:flex;align-items:center;gap:5px;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:.06em;color:var(--dim);border:1px solid rgba(255,215,0,.18);background:rgba(255,215,0,.03);border-radius:3px;padding:5px 9px;}
+.clkc b{color:var(--gold);font-weight:700;}
+.clkc .clk-ic{color:var(--gold);}
+
+/* ── CUSTOM EDITOR ── */
+.custom-row{margin-top:9px;}
+.pb.custom-tgl{border-color:rgba(56,190,255,.3);color:var(--blue);background:rgba(56,190,255,.05);}
+.pb.custom-tgl.active,.pb.custom-tgl:hover{background:rgba(56,190,255,.12);border-color:var(--blue);box-shadow:var(--gb);}
+.custom-editor{margin-top:10px;border:1px solid rgba(56,190,255,.18);border-radius:5px;padding:10px 11px;background:rgba(56,190,255,.03);}
+.ce-help{font-size:9px;color:var(--dim);line-height:1.7;margin-bottom:8px;}
+.ce-help b{color:var(--blue);}
+.ce-help code{color:var(--green);background:rgba(0,0,0,.35);padding:1px 4px;border-radius:2px;}
+#customCode{width:100%;min-height:132px;resize:vertical;background:rgba(4,8,13,.9);border:1px solid rgba(56,190,255,.2);border-radius:4px;color:var(--text);font-family:'Share Tech Mono',monospace;font-size:11px;line-height:1.7;padding:9px 10px;outline:none;letter-spacing:.03em;}
+#customCode:focus{border-color:var(--blue);box-shadow:var(--gb);}
+.ce-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px;}
+.ce-err{font-size:9.5px;color:var(--red);letter-spacing:.03em;}
+.ce-err.ok{color:var(--green);}
+
+/* ── REGISTER TOOLTIP ── */
+.reg{cursor:help;}
+.reg[data-tip]:hover::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:186px;background:#020509;border:1px solid var(--green);border-radius:4px;color:var(--text);font-family:'Share Tech Mono',monospace;font-size:9px;line-height:1.55;letter-spacing:.02em;text-transform:none;padding:7px 9px;box-shadow:0 4px 18px rgba(0,0,0,.7),var(--gg);z-index:40;pointer-events:none;white-space:normal;}
+.reg[data-tip]:hover::before{content:'';position:absolute;left:50%;bottom:calc(100% + 2px);transform:translateX(-50%);border:5px solid transparent;border-top-color:var(--green);z-index:40;pointer-events:none;}
+.reg.blue[data-tip]:hover::after{border-color:var(--blue);box-shadow:0 4px 18px rgba(0,0,0,.7),var(--gb);}
+
+/* ── KBD HINT ── */
+.kbd-hint{width:100%;max-width:980px;z-index:1;text-align:center;font-size:8.5px;letter-spacing:.08em;color:var(--dim);margin:-2px 0 8px;}
+.kbd-hint kbd{font-family:'Share Tech Mono',monospace;background:rgba(0,255,180,.06);border:1px solid rgba(0,255,180,.22);border-bottom-width:2px;border-radius:3px;color:var(--green);padding:1px 6px;margin:0 2px;font-size:8.5px;}
+
+/* ── CYCLE STRIP ── */
+.cycle-strip{width:100%;max-width:980px;z-index:1;display:flex;gap:3px;margin:10px 0;}
+.cs{flex:1;min-width:60px;text-align:center;padding:7px 3px;border:1px solid rgba(255,255,255,0.05);border-radius:3px;transition:all .3s;cursor:default;}
+.cs.done{background:rgba(0,255,180,0.03);border-color:rgba(0,255,180,0.18);}
+.cs.active{background:rgba(0,255,180,0.08);border-color:var(--green);box-shadow:var(--gg);}
+.cs-n{font-family:'Orbitron',sans-serif;font-size:7.5px;color:var(--dim);margin-bottom:2px;}
+.cs-name{font-size:8.5px;letter-spacing:.05em;line-height:1.4;}
+.cs.active .cs-n,.cs.active .cs-name{color:var(--green);}
+.cs.done .cs-name{color:rgba(0,255,180,0.55);}
+
+/* ── LOG ── */
+.log-panel{width:100%;max-width:980px;z-index:1;background:rgba(4,8,13,.95);border:1px solid rgba(0,255,180,0.1);border-radius:6px;padding:11px 13px;}
+.log-hd{font-family:'Orbitron',sans-serif;font-size:8.5px;letter-spacing:.2em;color:var(--green);margin-bottom:8px;}
+.log-area{max-height:130px;overflow-y:auto;font-size:9.5px;line-height:1.9;}
+.ll{color:var(--dim);}
+.ll.cur{color:var(--text);}
+.g{color:var(--green);}.b{color:var(--blue);}.go{color:var(--gold);}.o{color:var(--orange);}.p{color:var(--purple);}
+
+/* ── INSTR REF ── */
+.iref{width:100%;max-width:980px;z-index:1;background:rgba(4,8,13,.9);border:1px solid rgba(255,255,255,0.05);border-radius:6px;padding:11px 13px;margin-top:10px;}
+.iref-hd{font-family:'Orbitron',sans-serif;font-size:8.5px;letter-spacing:.2em;color:var(--dim);margin-bottom:8px;}
+.iref-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:5px;}
+.ic{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,0.05);border-radius:3px;padding:6px 7px;}
+.im{font-family:'Orbitron',sans-serif;font-size:9.5px;font-weight:700;color:var(--green);margin-bottom:2px;}
+.id{font-size:7.5px;color:var(--dim);line-height:1.5;}
+
+/* Arrow SVG styles */
+.arrow-line{stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#ah);}
+.arrow-anim{stroke-dasharray:6 3;animation:dash 0.4s linear infinite;}
+@keyframes dash{to{stroke-dashoffset:-18;}}
+.arrow-gold{stroke:var(--gold);filter:drop-shadow(0 0 4px #ffd70080);}
+.arrow-green{stroke:var(--green);filter:drop-shadow(0 0 4px #00ffb480);}
+.arrow-blue{stroke:var(--blue);filter:drop-shadow(0 0 4px #38beff80);}
+.arrow-orange{stroke:var(--orange);filter:drop-shadow(0 0 4px #ff904480);}
+.arrow-purple{stroke:var(--purple);filter:drop-shadow(0 0 4px #c97cff80);}
+
+.arrow-label-bg{fill:var(--bg);rx:3;ry:3;}
+.arrow-label-txt{font-family:'Share Tech Mono',monospace;font-size:9px;font-weight:bold;text-anchor:middle;dominant-baseline:middle;}
+
+.clk-row{display:flex;align-items:center;gap:6px;justify-content:center;margin-top:10px;z-index:1;position:relative;}
+.cd{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:var(--gg);animation:blink 1s ease-in-out infinite;}
+.cl{font-size:8.5px;color:var(--dim);letter-spacing:.1em;}
+
+@media(max-width:600px){
+  .arch-grid{grid-template-columns:1fr;}
+  .cpu-inner{grid-template-columns:1fr 1fr;}
+  .io-row{grid-template-columns:1fr;}
+  .cycle-strip{flex-wrap:wrap;}
+  .bus-lane,.bus-ends{grid-template-columns:118px 1fr;}
+  .bus-lane .lane-flow{grid-column:2;text-align:left;padding-left:0;}
+  .bus-stack-hd span:last-child{display:none;}
+}
+</style>
+</head>
+<body>
+<h1>VON NEUMANN ARCHITECTURE SIMULATOR</h1>
+<p class="sub">STEP-BY-STEP · ANIMATED SIGNAL FLOW · FETCH → DECODE → EXECUTE</p>
+
+<!-- Program selector -->
+<div class="prog-panel">
+  <div class="panel-hd">▸ SELECT EXAMPLE PROGRAM</div>
+  <div class="prog-btns" id="progBtns"></div>
+  <div class="prog-desc" id="progDesc">Choose a program above to load instructions and data into RAM.</div>
+  <div class="custom-row">
+    <button class="pb custom-tgl" id="btnCustomTgl" onclick="toggleCustom()">✎ WRITE CUSTOM PROGRAM</button>
+  </div>
+  <div class="custom-editor" id="customEditor" style="display:none;">
+    <div class="ce-help">
+      One <b>instruction</b> per line — auto-addressed from <code>0</code> upward. Define <b>data</b> as <code>addr: value</code> (e.g. <code>100: 5</code>). Blank lines and <code># comments</code> are ignored. End instructions with <code>HLT</code>.
+    </div>
+    <textarea id="customCode" spellcheck="false"></textarea>
+    <div class="ce-actions">
+      <button class="btn" onclick="loadCustom()">▶ LOAD CUSTOM PROGRAM</button>
+      <button class="btn blue-b" onclick="fillExample()">↺ INSERT EXAMPLE</button>
+      <span class="ce-err" id="ceErr"></span>
+    </div>
+  </div>
+</div>
+
+<!-- Controls -->
+<div class="controls">
+  <button class="btn" id="btnStep" onclick="step()" disabled>▶ NEXT STEP</button>
+  <button class="btn blue-b" id="btnAuto" onclick="toggleAuto()" disabled>⏵ AUTO</button>
+  <button class="btn red" id="btnReset" onclick="resetSim()" disabled>↺ RESET</button>
+  <div class="spd">SPEED <input type="range" id="spd" min="150" max="2000" value="800"></div>
+  <div class="clkc" title="Clock cycles elapsed — memory accesses cost more than internal transfers"><span class="clk-ic">⏱</span> CLK <b id="clkTotal">0</b> · INSTR <b id="clkInstr">0</b></div>
+  <div class="sbar"><div class="sdot" id="sdot"></div><span id="stxt">IDLE</span></div>
+</div>
+
+<!-- Keyboard shortcut hint -->
+<div class="kbd-hint"><kbd>Space</kbd> Next Step &nbsp;·&nbsp; <kbd>A</kbd> Auto / Pause &nbsp;·&nbsp; <kbd>R</kbd> Reset</div>
+
+<!-- Step explainer banner -->
+<div class="step-explainer" id="explainer">
+  <div class="step-ex-phase" id="exPhase">READY</div>
+  <div class="step-ex-text" id="exText">Load a program, then press <strong>NEXT STEP</strong> to walk through the Fetch-Decode-Execute cycle one micro-step at a time.</div>
+</div>
+
+<!-- Architecture diagram -->
+<div class="arch-wrap">
+  <div class="arch-grid" id="archGrid">
+    <!-- CPU -->
+    <div class="cpu-box" id="cpuBox">
+      <div class="box-lbl">CENTRAL PROCESSING UNIT (CPU)</div>
+      <div class="cpu-inner">
+        <!-- Control Unit -->
+        <div class="cu-shell" id="cuShell">
+          <div class="cu-hd">CONTROL UNIT</div>
+          <div style="display:flex;flex-direction:column;gap:5px;">
+            <div class="reg green" id="r-pc" data-tip="PROGRAM COUNTER — holds the memory address of the NEXT instruction to fetch. Increments after each fetch.">
+              <div class="reg-top"><span class="reg-id">PC</span><span class="reg-val" id="v-pc">—</span></div>
+              <div class="reg-name">Program Counter</div>
+            </div>
+            <div class="reg green" id="r-cir" data-tip="CURRENT INSTRUCTION REGISTER — holds the instruction currently being decoded and executed.">
+              <div class="reg-top"><span class="reg-id">CIR</span><span class="reg-val" id="v-cir" style="font-size:8.5px;">—</span></div>
+              <div class="reg-name">Current Instruction Reg.</div>
+            </div>
+            <div class="reg green" id="r-cu" data-tip="CONTROL UNIT — decodes the instruction and sends control signals (READ / WRITE / ALU op) to every part of the CPU.">
+              <div class="reg-top"><span class="reg-id">CU</span><span class="reg-val" id="v-cu" style="font-size:8.5px;">—</span></div>
+              <div class="reg-name">Control Unit Signal</div>
+            </div>
+          </div>
+        </div>
+        <!-- ALU side -->
+        <div class="alu-col">
+          <div class="reg green" id="r-mar" data-tip="MEMORY ADDRESS REGISTER — holds the RAM address the CPU is about to read from or write to. Drives the address bus.">
+            <div class="reg-top"><span class="reg-id">MAR</span><span class="reg-val" id="v-mar">—</span></div>
+            <div class="reg-name">Mem. Address Reg.</div>
+          </div>
+          <div class="reg green" id="r-mdr" data-tip="MEMORY DATA REGISTER — buffers data travelling between the CPU and RAM on the data bus (both reads and writes).">
+            <div class="reg-top"><span class="reg-id">MDR</span><span class="reg-val" id="v-mdr">—</span></div>
+            <div class="reg-name">Mem. Data Reg.</div>
+          </div>
+          <div class="reg green" id="r-alu" style="background:rgba(0,255,180,0.03);" data-tip="ARITHMETIC LOGIC UNIT — performs the maths (+ − × ÷ mod) and comparisons. Takes operands from ACC and MDR.">
+            <div class="reg-top"><span class="reg-id">ALU</span><span class="reg-val" id="v-alu">—</span></div>
+            <div class="reg-name">Arithmetic Logic Unit</div>
+          </div>
+          <div class="reg green" id="r-acc" data-tip="ACCUMULATOR — the CPU's main working register. Holds the current value and every ALU result.">
+            <div class="reg-top"><span class="reg-id">ACC</span><span class="reg-val" id="v-acc">—</span></div>
+            <div class="reg-name">Accumulator</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Memory -->
+    <div class="mem-box" id="memBox">
+      <div class="box-lbl">MAIN MEMORY</div>
+      <div class="ram-badge">
+        <div class="ram-id">RAM</div>
+        <div class="ram-sub">RANDOM<br>ACCESS<br>MEMORY</div>
+      </div>
+      <table class="mem-table">
+        <thead><tr><th>ADDR</th><th>VALUE</th><th>TYPE</th><th>LABEL</th></tr></thead>
+        <tbody id="memBody"></tbody>
+      </table>
+    </div>
+
+    <!-- SVG arrow overlay -->
+    <svg id="arrowSvg" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="currentColor" id="ahPath"/>
+        </marker>
+        <marker id="ah-gold" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#ffd700"/>
+        </marker>
+        <marker id="ah-green" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#00ffb4"/>
+        </marker>
+        <marker id="ah-blue" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#38beff"/>
+        </marker>
+        <marker id="ah-orange" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#ff9044"/>
+        </marker>
+        <marker id="ah-purple" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#c97cff"/>
+        </marker>
+      </defs>
+      <g id="arrowGroup"></g>
+    </svg>
+  </div>
+
+  <!-- System bus — three dedicated lanes -->
+  <div class="bus-stack" id="busStack">
+    <div class="bus-stack-hd"><span>▸ SYSTEM BUS ACTIVITY</span><span>◄ CPU &nbsp;·&nbsp; MEMORY / I/O ►</span></div>
+    <div class="bus-lane" id="lane-address">
+      <div class="lane-hd"><span class="lane-dot"></span><span class="lane-name">ADDRESS BUS<span class="lane-dir">→ UNIDIRECTIONAL · CPU drives</span></span></div>
+      <div class="lane-track"><div class="lane-line"><div class="lane-pulse"></div></div></div>
+      <div class="lane-flow" id="flow-address"><span class="idle">— idle —</span></div>
+    </div>
+    <div class="bus-lane" id="lane-data">
+      <div class="lane-hd"><span class="lane-dot"></span><span class="lane-name">DATA BUS<span class="lane-dir">⇄ BIDIRECTIONAL · reads &amp; writes</span></span></div>
+      <div class="lane-track"><div class="lane-line"><div class="lane-pulse"></div></div></div>
+      <div class="lane-flow" id="flow-data"><span class="idle">— idle —</span></div>
+    </div>
+    <div class="bus-lane" id="lane-control">
+      <div class="lane-hd"><span class="lane-dot"></span><span class="lane-name">CONTROL BUS<span class="lane-dir">⇄ BIDIRECTIONAL · signals</span></span></div>
+      <div class="lane-track"><div class="lane-line"><div class="lane-pulse"></div></div></div>
+      <div class="lane-flow" id="flow-control"><span class="idle">— idle —</span></div>
+    </div>
+  </div>
+
+  <!-- I/O -->
+  <div class="io-row">
+    <div class="io-unit">
+      <div class="box-lbl">INPUT DEVICES</div>
+      <div class="io-devs"><div class="iod">KEYBOARD</div><div class="iod">MOUSE</div><div class="iod">SENSORS</div></div>
+    </div>
+    <div class="io-unit" id="outputUnit">
+      <div class="box-lbl">OUTPUT DEVICES</div>
+      <div class="io-devs"><div class="iod">MONITOR</div><div class="iod">PRINTER</div><div class="iod">SPEAKER</div></div>
+      <div class="out-val" id="outVal">—</div>
+    </div>
+  </div>
+</div>
+
+<!-- Cycle strip -->
+<div class="cycle-strip" id="cycleStrip"></div>
+
+<!-- Log -->
+<div class="log-panel">
+  <div class="log-hd">▸ EXECUTION LOG</div>
+  <div class="log-area" id="logArea"></div>
+</div>
+
+<!-- Instr ref -->
+<div class="iref">
+  <div class="iref-hd">▸ INSTRUCTION SET REFERENCE</div>
+  <div class="iref-grid">
+    <div class="ic"><div class="im">LDA addr</div><div class="id">Load RAM[addr] → ACC</div></div>
+    <div class="ic"><div class="im">STA addr</div><div class="id">Store ACC → RAM[addr]</div></div>
+    <div class="ic"><div class="im">ADD addr</div><div class="id">ACC = ACC + RAM[addr]</div></div>
+    <div class="ic"><div class="im">SUB addr</div><div class="id">ACC = ACC − RAM[addr]</div></div>
+    <div class="ic"><div class="im">MUL addr</div><div class="id">ACC = ACC × RAM[addr]</div></div>
+    <div class="ic"><div class="im">DIV addr</div><div class="id">ACC = ACC ÷ RAM[addr]</div></div>
+    <div class="ic"><div class="im">MOD addr</div><div class="id">ACC = ACC mod RAM[addr]</div></div>
+    <div class="ic"><div class="im">CMP addr</div><div class="id">Compare ACC vs RAM[addr]</div></div>
+    <div class="ic"><div class="im">OUT addr</div><div class="id">Output RAM[addr] to screen</div></div>
+    <div class="ic"><div class="im">HLT</div><div class="id">Halt — stop CPU</div></div>
+  </div>
+</div>
+
+<div class="clk-row">
+  <div class="cd"></div><span class="cl">SYSTEM CLOCK</span>
+  <div class="cd" style="animation-delay:.33s"></div>
+  <div class="cd" style="animation-delay:.66s"></div>
+</div>
+
+<!-- Footer -->
+<footer class="site-foot">
+  <div class="foot-cr">© COPYRIGHT</div>
+  <div class="foot-name">INJAMAM UL HAQUE</div>
+  <div class="foot-links">
+    <a href="mailto:connect@injamamhaque.com">✉ connect@injamamhaque.com</a>
+  </div>
+  <div class="foot-tag">All Rights Reserved · Von Neumann Architecture Simulator</div>
+</footer>
+
+<script>
+// ════════════════════════════════════════════════════════
+// PROGRAMS
+// ════════════════════════════════════════════════════════
+const PROGS=[
+  {name:'ADD: 5+3',desc:'Loads 5 from address 100 into ACC, adds 3 from address 101. Stores result (8) at address 102, then outputs it.',
+   mem:[{a:0,v:'LDA 100',t:'I',l:'Load A'},{a:1,v:'ADD 101',t:'I',l:'ACC+B'},{a:2,v:'STA 102',t:'I',l:'Store result'},{a:3,v:'OUT 102',t:'I',l:'Output'},{a:4,v:'HLT',t:'I',l:'Halt'},{a:100,v:5,t:'D',l:'A=5'},{a:101,v:3,t:'D',l:'B=3'},{a:102,v:0,t:'D',l:'Result'}]},
+  {name:'SUB: 10−4',desc:'Loads 10 from address 100, subtracts 4 from address 101. Result (6) stored at 102 and output.',
+   mem:[{a:0,v:'LDA 100',t:'I',l:'Load 10'},{a:1,v:'SUB 101',t:'I',l:'ACC-B'},{a:2,v:'STA 102',t:'I',l:'Store result'},{a:3,v:'OUT 102',t:'I',l:'Output'},{a:4,v:'HLT',t:'I',l:'Halt'},{a:100,v:10,t:'D',l:'A=10'},{a:101,v:4,t:'D',l:'B=4'},{a:102,v:0,t:'D',l:'Result'}]},
+  {name:'MUL: 6×7',desc:'Loads 6 from address 100, multiplies by 7 at address 101. Result (42) stored at 102 and output.',
+   mem:[{a:0,v:'LDA 100',t:'I',l:'Load 6'},{a:1,v:'MUL 101',t:'I',l:'ACC×B'},{a:2,v:'STA 102',t:'I',l:'Store result'},{a:3,v:'OUT 102',t:'I',l:'Output'},{a:4,v:'HLT',t:'I',l:'Halt'},{a:100,v:6,t:'D',l:'A=6'},{a:101,v:7,t:'D',l:'B=7'},{a:102,v:0,t:'D',l:'Result'}]},
+  {name:'DIV: 20÷4',desc:'Loads 20 from address 100, divides by 4 at address 101. Integer result (5) stored at 102 and output.',
+   mem:[{a:0,v:'LDA 100',t:'I',l:'Load 20'},{a:1,v:'DIV 101',t:'I',l:'ACC÷B'},{a:2,v:'STA 102',t:'I',l:'Store result'},{a:3,v:'OUT 102',t:'I',l:'Output'},{a:4,v:'HLT',t:'I',l:'Halt'},{a:100,v:20,t:'D',l:'A=20'},{a:101,v:4,t:'D',l:'B=4'},{a:102,v:0,t:'D',l:'Result'}]},
+  {name:'CHAIN: (8+2)−3',desc:'Multi-step: loads 8, adds 2 (=10), subtracts 3 (=7). ACC carries result between instructions.',
+   mem:[{a:0,v:'LDA 100',t:'I',l:'Load 8'},{a:1,v:'ADD 101',t:'I',l:'ACC+2→10'},{a:2,v:'SUB 102',t:'I',l:'ACC-3→7'},{a:3,v:'STA 103',t:'I',l:'Store result'},{a:4,v:'OUT 103',t:'I',l:'Output'},{a:5,v:'HLT',t:'I',l:'Halt'},{a:100,v:8,t:'D',l:'A=8'},{a:101,v:2,t:'D',l:'B=2'},{a:102,v:3,t:'D',l:'C=3'},{a:103,v:0,t:'D',l:'Result'}]},
+  {name:'MOD: 17 mod 5',desc:'Loads 17, applies mod 5. Result (2) is the remainder. Foundation of cyclic indexing and loops.',
+   mem:[{a:0,v:'LDA 100',t:'I',l:'Load 17'},{a:1,v:'MOD 101',t:'I',l:'17 mod 5'},{a:2,v:'STA 102',t:'I',l:'Store result'},{a:3,v:'OUT 102',t:'I',l:'Output'},{a:4,v:'HLT',t:'I',l:'Halt'},{a:100,v:17,t:'D',l:'A=17'},{a:101,v:5,t:'D',l:'B=5'},{a:102,v:0,t:'D',l:'Result'}]},
+  {name:'CMP: 9 vs 9',desc:'Loads 9, compares with 9 at address 101. CU flags EQUAL. Foundation of conditional logic in CPUs.',
+   mem:[{a:0,v:'LDA 100',t:'I',l:'Load 9'},{a:1,v:'CMP 101',t:'I',l:'Compare'},{a:2,v:'OUT 100',t:'I',l:'Output A'},{a:3,v:'HLT',t:'I',l:'Halt'},{a:100,v:9,t:'D',l:'A=9'},{a:101,v:9,t:'D',l:'B=9'}]},
+];
+
+// ════════════════════════════════════════════════════════
+// MICRO-STEP DEFINITIONS
+// Each instruction produces a sequence of micro-steps.
+// Each micro-step has: { phase, label, explain, src, dst, color, action }
+// src/dst are element IDs for arrow drawing
+// ════════════════════════════════════════════════════════
+const CYCLE_NAMES=[
+  {n:'1',name:'FETCH\nPC→MAR'},
+  {n:'2',name:'LOAD\nRAM→MDR'},
+  {n:'3',name:'DECODE\nMDR→CIR'},
+  {n:'4',name:'PC++\nIncrement'},
+  {n:'5',name:'EXECUTE\nALU/MEM'},
+  {n:'6',name:'WRITEBACK\n→ACC/RAM'},
+];
+
+// State
+let memory=[], acc=0, pc=0, mar=0, mdr=0, cir='—', cu='—', alu='—';
+let microSteps=[], microIdx=0, halted=false;
+let autoTimer=null, autoOn=false, curProg=null, cmpFlag='';
+let arrowTimeout=null;
+let clkTotal=0, clkInstr=0;
+
+// ════════════════════════════════════════════════════════
+// BUILD UI
+// ════════════════════════════════════════════════════════
+function buildProgBtns(){
+  const w=document.getElementById('progBtns');
+  PROGS.forEach((p,i)=>{
+    const b=document.createElement('button');
+    b.className='pb';b.textContent=p.name;
+    b.onclick=()=>loadProg(i,b);w.appendChild(b);
+  });
+}
+
+function buildCycleStrip(){
+  const s=document.getElementById('cycleStrip');s.innerHTML='';
+  CYCLE_NAMES.forEach((c,i)=>{
+    const d=document.createElement('div');d.className='cs';d.id='cs-'+i;
+    d.innerHTML=`<div class="cs-n">${c.n}</div><div class="cs-name">${c.name.replace('\n','<br>')}</div>`;
+    s.appendChild(d);
+  });
+}
+
+// ════════════════════════════════════════════════════════
+// LOAD PROGRAM
+// ════════════════════════════════════════════════════════
+function loadProg(i,btn){
+  document.querySelectorAll('.pb').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  applyProg(PROGS[i]);
+}
+
+// Shared loader used by both preset buttons and the custom editor
+function applyProg(prog){
+  stopAuto();
+  curProg=prog;
+  document.getElementById('progDesc').textContent=prog.desc;
+  memory=prog.mem.map(r=>({...r}));
+  acc=0;pc=0;mar=0;mdr=0;cir='—';cu='—';alu='—';
+  microSteps=[];microIdx=0;halted=false;cmpFlag='';
+  clkTotal=0;clkInstr=0;updateClock();
+  renderMem();updateRegs(false);clearCycleStrip();clearArrows();setBusFlow(null);
+  document.getElementById('outVal').textContent='—';
+  document.getElementById('outVal').classList.remove('lit');
+  document.getElementById('btnStep').disabled=false;
+  document.getElementById('btnAuto').disabled=false;
+  document.getElementById('btnReset').disabled=false;
+  setStatus('READY','');
+  clearLog();
+  setExplain('PROGRAM LOADED',`<span class="g">${prog.name}</span> — ${prog.desc} Press <strong>NEXT STEP</strong> to begin the Fetch-Decode-Execute cycle.`);
+  log(`<span class="g">▸ LOADED</span> ${prog.name}`,'cur');
+  log(`Instructions at: ${memory.filter(r=>r.t==='I').map(r=>`<span class="b">${r.a}</span>`).join(', ')}`);
+  log(`Data at: ${memory.filter(r=>r.t==='D').map(r=>`<span class="b">${r.a}</span> (${r.l})`).join(', ')||'—'}`);
+  buildMicroSteps();
+}
+
+// ════════════════════════════════════════════════════════
+// BUILD ALL MICRO-STEPS for entire program
+// ════════════════════════════════════════════════════════
+function buildMicroSteps(){
+  microSteps=[];
+  const instrRows=memory.filter(r=>r.t==='I');
+  instrRows.forEach((irow)=>{
+    const raw=String(irow.v);
+    const {op,arg}=parseInstr(raw);
+    addFetchDecodeSteps(irow.a, raw, op, arg);
+    addExecuteSteps(op, arg);
+  });
+}
+
+// ── Granular step helpers ─────────────────────────────────
+// Only register IDs (r-*) get the src/dst pulse highlight.
+function regDst(id){ return (id&&/^r-/.test(id))?id:null; }
+
+// A CONTROL-BUS step: the CU issues a signal (no data moves yet).
+function ctrlStep(cyc, phase, to, dstId, sig, explain, logHtml, action){
+  microSteps.push({
+    cycleIdx:cyc, phase, explain, logHtml,
+    srcId:'r-cu', dstId:dstId||null, color:'purple',
+    busFlow:{control:{from:'CU',to:to,sig:sig}},
+    action:action||function(){ cu=sig; },
+    highlight:{src:'r-cu', dst:regDst(dstId)},
+    memHighlight:null
+  });
+}
+
+// An internal DATA-path step: register → register inside the CPU.
+function dataStep(cyc, phase, srcId, dstId, fromLbl, toLbl, explain, logHtml, action){
+  microSteps.push({
+    cycleIdx:cyc, phase, explain, logHtml,
+    srcId:srcId, dstId:dstId, color:'blue',
+    busFlow:{data:{from:fromLbl,to:toLbl,internal:true}},
+    action:action||function(){},
+    highlight:{src:regDst(srcId), dst:regDst(dstId)},
+    memHighlight:null
+  });
+}
+
+// A full memory READ, broken into control → address → data (3 steps).
+// Assumes MAR already holds `addr`. Reads the current cell value at run time.
+function readMacro(cyc, tag, addr, rowCls){
+  rowCls=rowCls||'row-read';
+  microSteps.push({
+    cycleIdx:cyc, phase:tag+' · CONTROL  [ CU asserts READ ]',
+    explain:`The <span class="p">Control Unit</span> places a <span class="p">READ</span> command on the <span class="p">control bus</span> to memory. Only the command travels now — no address or data yet.`,
+    srcId:'r-cu', dstId:'memBox', color:'purple',
+    busFlow:{control:{from:'CU',to:'RAM',sig:'READ'}},
+    action:()=>{ cu='READ ↦ RAM'; },
+    highlight:{src:'r-cu',dst:null},
+    memHighlight:{addr, cls:rowCls},
+    logHtml:`<span class="p">[CONTROL BUS]</span> CU asserts <span class="p">READ</span> → RAM.`
+  });
+  microSteps.push({
+    cycleIdx:cyc, phase:tag+' · ADDRESS  [ MAR → RAM ]',
+    explain:`<span class="g">MAR</span> drives address <span class="go">${addr}</span> onto the <span class="go">address bus</span> — <em>unidirectional</em>, CPU→memory only. RAM decodes it and selects that cell.`,
+    srcId:'r-mar', dstId:'memBox', color:'gold',
+    busFlow:{address:{from:'MAR',to:'RAM'}},
+    action:()=>{ cu='ADDR '+addr; },
+    highlight:{src:'r-mar',dst:null},
+    memHighlight:{addr, cls:rowCls},
+    logHtml:`<span class="go">[ADDRESS BUS]</span> MAR → selects RAM[<span class="b">${addr}</span>].`
+  });
+  microSteps.push({
+    cycleIdx:cyc, phase:tag+' · DATA  [ RAM → MDR ]',
+    explain:()=>`RAM copies the contents of cell <span class="b">${addr}</span> (<span class="o">${memRead(addr)}</span>) onto the <span class="b">data bus</span>, which carries it back into <span class="g">MDR</span>. The data bus is <em>bidirectional</em>; here it flows memory → CPU.`,
+    srcId:'mrow-'+addr, dstId:'r-mdr', color:'blue',
+    busFlow:{data:{from:'RAM',to:'MDR'}},
+    action:()=>{ mdr=memRead(addr); cu='MEM READ'; },
+    highlight:{src:null,dst:'r-mdr'},
+    memHighlight:{addr, cls:rowCls},
+    logHtml:()=>`<span class="b">[DATA BUS]</span> RAM[<span class="b">${addr}</span>]=<span class="o">${memRead(addr)}</span> → MDR.`
+  });
+}
+
+// A full memory WRITE, broken into control → address → data (3 steps).
+// Assumes MAR=addr and MDR already holds the value to store.
+function writeMacro(cyc, tag, addr){
+  microSteps.push({
+    cycleIdx:cyc, phase:tag+' · CONTROL  [ CU asserts WRITE ]',
+    explain:`The <span class="p">Control Unit</span> places a <span class="p">WRITE</span> command on the <span class="p">control bus</span> to memory.`,
+    srcId:'r-cu', dstId:'memBox', color:'purple',
+    busFlow:{control:{from:'CU',to:'RAM',sig:'WRITE'}},
+    action:()=>{ cu='WRITE ↦ RAM'; },
+    highlight:{src:'r-cu',dst:null},
+    memHighlight:{addr, cls:'row-write'},
+    logHtml:`<span class="p">[CONTROL BUS]</span> CU asserts <span class="p">WRITE</span> → RAM.`
+  });
+  microSteps.push({
+    cycleIdx:cyc, phase:tag+' · ADDRESS  [ MAR → RAM ]',
+    explain:`<span class="g">MAR</span> drives destination address <span class="go">${addr}</span> onto the <span class="go">address bus</span> to select the cell to be written.`,
+    srcId:'r-mar', dstId:'memBox', color:'gold',
+    busFlow:{address:{from:'MAR',to:'RAM'}},
+    action:()=>{ cu='ADDR '+addr; },
+    highlight:{src:'r-mar',dst:null},
+    memHighlight:{addr, cls:'row-write'},
+    logHtml:`<span class="go">[ADDRESS BUS]</span> MAR → selects RAM[<span class="b">${addr}</span>] for write.`
+  });
+  microSteps.push({
+    cycleIdx:cyc, phase:tag+' · DATA  [ MDR → RAM ]',
+    explain:()=>`<span class="g">MDR</span> (<span class="o">${mdr}</span>) is driven onto the <span class="b">data bus</span> and written into <span class="b">RAM[${addr}]</span> — data bus flowing CPU → memory.`,
+    srcId:'r-mdr', dstId:'mrow-'+addr, color:'blue',
+    busFlow:{data:{from:'MDR',to:'RAM'}},
+    action:()=>{ updateMemCell(addr, Number(mdr)); cu='STORED'; },
+    highlight:{src:'r-mdr',dst:null},
+    memHighlight:{addr, cls:'row-write'},
+    logHtml:()=>`<span class="b">[DATA BUS]</span> MDR=<span class="o">${mdr}</span> → RAM[<span class="b">${addr}</span>].`
+  });
+}
+
+// Load the operand address from CIR into MAR (control + internal data).
+function operandToMAR(cyc, arg, tag){
+  ctrlStep(cyc, tag+' · CONTROL  [ CU → MAR ]', 'MAR', 'r-mar', 'MAR←addr',
+    `The <span class="p">Control Unit</span> tells <span class="g">MAR</span> to load operand address <span class="b">${arg}</span> from the instruction held in CIR.`,
+    `<span class="p">[CONTROL BUS]</span> CU: MAR ← operand <span class="b">${arg}</span>.`,
+    ()=>{ cu='SET MAR'; });
+  dataStep(cyc, tag+' · DATA  [ CIR → MAR ]', 'r-cir','r-mar','CIR','MAR',
+    `Operand address <span class="b">${arg}</span> moves from <span class="g">CIR</span> into <span class="g">MAR</span> along the CPU's internal data path.`,
+    `<span class="b">[DATA · internal]</span> CIR operand <span class="b">${arg}</span> → MAR.`,
+    ()=>{ mar=arg; });
+}
+
+// ── FETCH + DECODE + PC++ (granular) ──────────────────────
+function addFetchDecodeSteps(addr, raw, op, arg){
+  // FETCH: CU signals, then PC → MAR
+  ctrlStep(0,'FETCH · CONTROL  [ CU → MAR ]','MAR','r-mar','MAR←PC',
+    `A new cycle begins. The <span class="p">Control Unit</span> signals <span class="g">MAR</span> to load the address currently in the <span class="g">Program Counter</span> (<span class="go">${addr}</span>).`,
+    `<span class="p">[CONTROL BUS]</span> CU: MAR ← PC.`,
+    ()=>{ cu='FETCH'; });
+  dataStep(0,'FETCH · DATA  [ PC → MAR ]','r-pc','r-mar','PC','MAR',
+    `Address <span class="go">${addr}</span> travels from <span class="g">PC</span> to <span class="g">MAR</span> on the internal data path. MAR now points at the instruction to fetch.`,
+    `<span class="b">[DATA · internal]</span> PC=<span class="go">${addr}</span> → MAR.`,
+    ()=>{ mar=pc; });
+  // LOAD: read the instruction from RAM into MDR
+  readMacro(1,'FETCH',addr,'row-fetch');
+  // DECODE: CU signals, MDR → CIR, then CU decodes opcode
+  ctrlStep(2,'DECODE · CONTROL  [ CU → CIR ]','CIR','r-cir','CIR←MDR',
+    `The <span class="p">Control Unit</span> signals for the fetched instruction in <span class="g">MDR</span> to be copied into the <span class="g">Current Instruction Register (CIR)</span>.`,
+    `<span class="p">[CONTROL BUS]</span> CU: CIR ← MDR.`,
+    ()=>{ cu='LOAD CIR'; });
+  dataStep(2,'DECODE · DATA  [ MDR → CIR ]','r-mdr','r-cir','MDR','CIR',
+    ()=>`Instruction <span class="go">"${mdr}"</span> moves from <span class="g">MDR</span> into <span class="g">CIR</span> on the internal data path.`,
+    ()=>`<span class="b">[DATA · internal]</span> MDR → CIR = "<span class="p">${mdr}</span>".`,
+    ()=>{ cir=String(mdr); alu='—'; });
+  ctrlStep(2,'DECODE · CONTROL  [ decode opcode ]','CU','r-cu','DECODE',
+    `The <span class="p">Control Unit</span> decodes CIR: opcode = <span class="p">${op}</span>${arg!==null?`, operand address = <span class="b">${arg}</span>`:', no operand'}. It now knows exactly which control signals to generate for execution.`,
+    `<span class="p">[DECODE]</span> Opcode <span class="p">${op}</span>${arg!==null?`, addr <span class="b">${arg}</span>`:''}.`,
+    ()=>{ cu='DECODE:'+op; });
+  // PC INCREMENT
+  ctrlStep(3,'PC INCREMENT · CONTROL  [ CU → PC ]','PC','r-pc','PC++',
+    `The <span class="p">Control Unit</span> signals the <span class="g">Program Counter</span> to increment: <span class="go">${addr}</span> → <span class="go">${addr+1}</span>, so the CPU already points at the next instruction before this one finishes.`,
+    `<span class="p">[CONTROL BUS]</span> CU: PC++ → <span class="go">${addr+1}</span>.`,
+    ()=>{ pc++; cu=op+' READY'; });
+}
+
+// ── EXECUTE + WRITEBACK (granular, per opcode) ────────────
+function addExecuteSteps(op, arg){
+  if(op==='HLT'){
+    microSteps.push({
+      cycleIdx:4,
+      phase:'EXECUTE · HALT  [ CU broadcasts STOP ]',
+      explain:`The CU has decoded <span class="p">HLT</span>. It broadcasts a <span class="p">HALT</span> signal on the <span class="p">control bus</span> to every component. All activity ceases — the CPU is halted.`,
+      srcId:'r-cu', dstId:null, color:'purple', busFlow:{control:{from:'CU',to:'ALL',sig:'HALT'}},
+      action:()=>{ cu='HALT'; alu='HLT'; },
+      highlight:{src:'r-cu', dst:null},
+      memHighlight:null,
+      logHtml:`<span class="p">[CONTROL BUS]</span> CU broadcasts <span class="p">HALT</span>. CPU stopping.`,
+      isHalt:true
+    });
+    return;
+  }
+
+  if(op==='LDA'){
+    operandToMAR(4, arg, 'EXECUTE · LDA');
+    readMacro(4, 'EXECUTE · LDA', arg, 'row-read');
+    ctrlStep(5,'WRITEBACK · CONTROL  [ CU → ACC ]','ACC','r-acc','ACC←MDR',
+      `The <span class="p">Control Unit</span> signals the <span class="g">Accumulator</span> to load the value now sitting in <span class="g">MDR</span>.`,
+      `<span class="p">[CONTROL BUS]</span> CU: ACC ← MDR.`,
+      ()=>{ cu='LDA:WB'; });
+    dataStep(5,'WRITEBACK · DATA  [ MDR → ACC ]','r-mdr','r-acc','MDR','ACC',
+      ()=>`Value <span class="o">${mdr}</span> travels from <span class="g">MDR</span> into the <span class="g">Accumulator</span>. ACC now holds <span class="o">${mdr}</span>.`,
+      ()=>`<span class="b">[DATA · internal]</span> MDR=<span class="o">${mdr}</span> → ACC.`,
+      ()=>{ acc=Number(mdr); alu='LOAD'; cu='LDA DONE'; });
+    return;
+  }
+
+  if(op==='STA'){
+    operandToMAR(4, arg, 'EXECUTE · STA');
+    ctrlStep(4,'EXECUTE · CONTROL  [ CU → MDR ]','MDR','r-mdr','MDR←ACC',
+      `The <span class="p">Control Unit</span> tells <span class="g">MDR</span> to load the value to be stored from the <span class="g">Accumulator</span>.`,
+      `<span class="p">[CONTROL BUS]</span> CU: MDR ← ACC.`,
+      ()=>{ cu='STA:LOAD'; });
+    dataStep(4,'EXECUTE · DATA  [ ACC → MDR ]','r-acc','r-mdr','ACC','MDR',
+      ()=>`Value <span class="o">${acc}</span> in <span class="g">ACC</span> is copied to <span class="g">MDR</span>, ready to be written out to memory.`,
+      ()=>`<span class="b">[DATA · internal]</span> ACC=<span class="o">${acc}</span> → MDR.`,
+      ()=>{ mdr=acc; });
+    writeMacro(5, 'WRITEBACK · STA', arg);
+    return;
+  }
+
+  if(['ADD','SUB','MUL','DIV','MOD'].includes(op)){
+    const opSyms={ADD:'+',SUB:'−',MUL:'×',DIV:'÷',MOD:'%'};
+    const sym=opSyms[op];
+    operandToMAR(4, arg, `EXECUTE · ${op}`);
+    readMacro(4, `EXECUTE · ${op}`, arg, 'row-read');
+    ctrlStep(4,`EXECUTE · CONTROL  [ CU → ALU ]`,'ALU','r-alu',op,
+      `The <span class="p">Control Unit</span> signals the <span class="g">ALU</span> to perform <span class="p">${op}</span> on the values in <span class="g">ACC</span> and <span class="g">MDR</span>.`,
+      `<span class="p">[CONTROL BUS]</span> CU: ALU ${op} (ACC ${sym} MDR).`,
+      ()=>{ cu=op+':ALU'; });
+    microSteps.push({
+      cycleIdx:4, phase:`EXECUTE · DATA  [ MDR → ALU ]`,
+      explain:()=>{const b=Number(mdr);return `The <span class="g">ALU</span> takes <span class="o">${acc}</span> (ACC) and <span class="o">${b}</span> (MDR) and computes <span class="o">${acc} ${sym} ${b}</span>. Operands travel on internal data paths into the ALU.`;},
+      srcId:'r-mdr', dstId:'r-alu', color:'blue',
+      busFlow:{data:{from:'MDR',to:'ALU',internal:true}},
+      action:()=>{
+        const b=Number(mdr); let r;
+        if(op==='ADD')r=acc+b; else if(op==='SUB')r=acc-b; else if(op==='MUL')r=acc*b;
+        else if(op==='DIV')r=Math.floor(acc/b); else r=acc%b;
+        alu=`${acc}${sym}${b}=${r}`; window._aluResult=r;
+      },
+      highlight:{src:'r-mdr',dst:'r-alu'},
+      memHighlight:null,
+      logHtml:()=>`<span class="b">[DATA · internal]</span> ALU computes ACC ${sym} MDR.`
+    });
+    ctrlStep(5,`WRITEBACK · CONTROL  [ CU → ACC ]`,'ACC','r-acc','ACC←ALU',
+      `The <span class="p">Control Unit</span> signals the <span class="g">Accumulator</span> to load the ALU's result.`,
+      `<span class="p">[CONTROL BUS]</span> CU: ACC ← ALU result.`,
+      ()=>{ cu=op+':WB'; });
+    dataStep(5,`WRITEBACK · DATA  [ ALU → ACC ]`,'r-alu','r-acc','ALU','ACC',
+      ()=>`The result <span class="o">${window._aluResult}</span> travels from the <span class="g">ALU</span> into the <span class="g">Accumulator</span>. ACC = <span class="o">${window._aluResult}</span>.`,
+      ()=>`<span class="b">[DATA · internal]</span> ALU result <span class="o">${window._aluResult}</span> → ACC.`,
+      ()=>{ acc=window._aluResult; cu=op+' DONE'; });
+    return;
+  }
+
+  if(op==='CMP'){
+    operandToMAR(4, arg, 'EXECUTE · CMP');
+    readMacro(4, 'EXECUTE · CMP', arg, 'row-read');
+    ctrlStep(4,'EXECUTE · CONTROL  [ CU → ALU ]','ALU','r-alu','COMPARE',
+      `The <span class="p">Control Unit</span> signals the <span class="g">ALU</span> to compare <span class="g">ACC</span> against <span class="g">MDR</span>.`,
+      `<span class="p">[CONTROL BUS]</span> CU: ALU COMPARE ACC vs MDR.`,
+      ()=>{ cu='CMP:ALU'; });
+    microSteps.push({
+      cycleIdx:4, phase:'EXECUTE · DATA  [ MDR → ALU ]',
+      explain:()=>{const b=Number(mdr);const f=acc===b?'EQUAL':acc>b?'GREATER':'LESS';return `The <span class="g">ALU</span> compares ACC=<span class="o">${acc}</span> with MDR=<span class="o">${b}</span> (internally subtracting). Result flag: <span class="p">${f}</span>.`;},
+      srcId:'r-mdr', dstId:'r-alu', color:'blue',
+      busFlow:{data:{from:'MDR',to:'ALU',internal:true}},
+      action:()=>{ const b=Number(mdr); cmpFlag=acc===b?'EQUAL':acc>b?'GREATER':'LESS'; alu='CMP:'+cmpFlag; },
+      highlight:{src:'r-mdr',dst:'r-alu'},
+      memHighlight:null,
+      logHtml:()=>`<span class="b">[DATA · internal]</span> ALU compares ACC vs MDR → <span class="p">${cmpFlag}</span>.`
+    });
+    ctrlStep(5,'WRITEBACK · CONTROL  [ set status flag ]','CU','r-cu','FLAG',
+      ()=>`The comparison flag <span class="p">${cmpFlag}</span> is latched in the <span class="g">Control Unit</span>. ACC and RAM are unchanged — only the status flag updates. This flag is what conditional jumps read.`,
+      ()=>`<span class="p">[CONTROL]</span> Flag <span class="p">${cmpFlag}</span> set in CU.`,
+      ()=>{ cu='FLAG:'+cmpFlag; });
+    return;
+  }
+
+  if(op==='OUT'){
+    operandToMAR(4, arg, 'EXECUTE · OUT');
+    readMacro(4, 'EXECUTE · OUT', arg, 'row-read');
+    ctrlStep(5,'WRITEBACK · CONTROL  [ CU → I/O ]','I/O','outputUnit','WRITE',
+      `The <span class="p">Control Unit</span> asserts a <span class="p">WRITE</span> to the output device on the <span class="p">control bus</span>.`,
+      `<span class="p">[CONTROL BUS]</span> CU asserts <span class="p">WRITE</span> → I/O.`,
+      ()=>{ cu='OUT:WRITE'; });
+    microSteps.push({
+      cycleIdx:5, phase:'WRITEBACK · DATA  [ MDR → I/O ]',
+      explain:()=>`<span class="g">MDR</span> (<span class="o">${mdr}</span>) is driven onto the <span class="b">data bus</span> to the output device, where it appears on the monitor.`,
+      srcId:'r-mdr', dstId:'outputUnit', color:'blue',
+      busFlow:{data:{from:'MDR',to:'I/O'}},
+      action:()=>{
+        document.getElementById('outVal').textContent='► '+mdr;
+        document.getElementById('outVal').classList.add('lit');
+        alu='OUTPUT'; cu='OUT DONE';
+      },
+      highlight:{src:'r-mdr',dst:null},
+      memHighlight:null,
+      logHtml:()=>`<span class="b">[DATA BUS]</span> MDR=<span class="o">${mdr}</span> → Output device → Monitor.`
+    });
+    return;
+  }
+}
+
+// ════════════════════════════════════════════════════════
+// STEP
+// ════════════════════════════════════════════════════════
+function step(){
+  if(halted){log('<span class="g">HALT.</span> Reset to run again.');return;}
+  if(microIdx>=microSteps.length){halt();return;}
+
+  const ms=microSteps[microIdx];
+  clearRegHighlights();
+
+  // Clock cycles — one tick per micro-step. A memory access is naturally
+  // 3 ticks (control → address → data); internal transfers are 1 tick each.
+  // Reset the per-instruction count at the start of each fetch.
+  if(ms.cycleIdx===0) clkInstr=0;
+  clkTotal+=1; clkInstr+=1; updateClock();
+
+  // Run action
+  ms.action();
+  updateRegs(true);
+
+  // Memory highlight
+  clearMemHighlight();
+  if(ms.memHighlight) highlightMemRow(ms.memHighlight.addr, ms.memHighlight.cls);
+
+  // Reg highlights
+  if(ms.highlight){
+    if(ms.highlight.src) document.getElementById(ms.highlight.src)?.classList.add('active-src');
+    if(ms.highlight.dst) document.getElementById(ms.highlight.dst)?.classList.add('active-dst');
+  }
+
+  // Cycle strip
+  setCycleStrip(ms.cycleIdx);
+
+  // Arrow
+  clearArrows();
+  if(ms.srcId&&ms.dstId&&ms.srcId!==ms.dstId) drawArrow(ms.srcId, ms.dstId, ms.color);
+
+  // System bus lanes
+  setBusFlow(ms.busFlow);
+
+  // Explainer
+  const exText=typeof ms.explain==='function'?ms.explain():ms.explain;
+  setExplain(ms.phase, exText);
+
+  // Log
+  const logHtml=typeof ms.logHtml==='function'?ms.logHtml():ms.logHtml;
+  log(logHtml,'cur');
+
+  // Status
+  setStatus('STEP '+(microIdx+1)+' / '+microSteps.length,'run');
+
+  if(ms.isHalt){halt();return;}
+
+  microIdx++;
+
+  // Check if we just finished all steps
+  if(microIdx>=microSteps.length){
+    setTimeout(()=>halt(),300);
+  }
+}
+
+// ════════════════════════════════════════════════════════
+// ARROWS — draw between elements
+// ════════════════════════════════════════════════════════
+function drawArrow(srcId, dstId, color){
+  clearTimeout(arrowTimeout);
+  const grid=document.getElementById('archGrid');
+  const gridRect=grid.getBoundingClientRect();
+
+  const srcEl=document.getElementById(srcId);
+  const dstEl=document.getElementById(dstId);
+  if(!srcEl||!dstEl)return;
+
+  const sR=srcEl.getBoundingClientRect();
+  const dR=dstEl.getBoundingClientRect();
+
+  // Convert to SVG coords relative to archGrid
+  const sx=sR.left-gridRect.left+sR.width/2;
+  const sy=sR.top-gridRect.top+sR.height/2;
+  const dx=dR.left-gridRect.left+dR.width/2;
+  const dy=dR.top-gridRect.top+dR.height/2;
+
+  // Pick a good start/end edge
+  let x1,y1,x2,y2;
+  const dx2=dx-sx, dy2=dy-sy;
+  // Exit from right or left of src, enter from nearest side of dst
+  if(Math.abs(dx2)>Math.abs(dy2)){
+    // Horizontal dominant
+    if(dx2>0){
+      x1=sR.right-gridRect.left; y1=sR.top-gridRect.top+sR.height/2;
+      x2=dR.left-gridRect.left; y2=dR.top-gridRect.top+dR.height/2;
+    } else {
+      x1=sR.left-gridRect.left; y1=sR.top-gridRect.top+sR.height/2;
+      x2=dR.right-gridRect.left; y2=dR.top-gridRect.top+dR.height/2;
+    }
+  } else {
+    // Vertical dominant
+    if(dy2>0){
+      x1=sR.left-gridRect.left+sR.width/2; y1=sR.bottom-gridRect.top;
+      x2=dR.left-gridRect.left+dR.width/2; y2=dR.top-gridRect.top;
+    } else {
+      x1=sR.left-gridRect.left+sR.width/2; y1=sR.top-gridRect.top;
+      x2=dR.left-gridRect.left+dR.width/2; y2=dR.bottom-gridRect.top;
+    }
+  }
+
+  // Bezier control points
+  const cx=(x1+x2)/2, cy=(y1+y2)/2;
+  const perpX=-(y2-y1)*0.3, perpY=(x2-x1)*0.3;
+
+  const svg=document.getElementById('arrowSvg');
+  const g=document.getElementById('arrowGroup');
+  g.innerHTML='';
+
+  const colorMap={gold:'#ffd700',green:'#00ffb4',blue:'#38beff',orange:'#ff9044',purple:'#c97cff'};
+  const col=colorMap[color]||'#ffd700';
+  const markerId='ah-'+color;
+
+  // Path
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+  const d=`M${x1},${y1} Q${cx+perpX},${cy+perpY} ${x2},${y2}`;
+  path.setAttribute('d',d);
+  path.setAttribute('class',`arrow-line arrow-anim`);
+  path.setAttribute('stroke',col);
+  path.setAttribute('marker-end',`url(#${markerId})`);
+  path.style.filter=`drop-shadow(0 0 4px ${col}88)`;
+  g.appendChild(path);
+
+  // Label at midpoint
+  const lx=cx+perpX, ly=cy+perpY;
+  const labels={
+    'r-pc→r-mar':'PC→MAR','mrow→r-mdr':'RAM→MDR','r-mdr→r-cir':'MDR→CIR',
+    'r-cir→r-mar':'CIR→MAR','r-mdr→r-alu':'MDR→ALU','r-alu→r-acc':'ALU→ACC',
+    'r-acc→r-mdr':'ACC→MDR','r-mdr→outputUnit':'MDR→OUT','r-alu→r-cu':'ALU→CU'
+  };
+  const lkey=srcId.replace('mrow-'+(/\d+/.exec(srcId)||[''])[0],'mrow')+'→'+dstId;
+  const ltext= srcId.startsWith('mrow')?'RAM→MDR':
+               srcId==='r-pc'&&dstId==='r-mar'?'PC→MAR':
+               srcId==='r-mdr'&&dstId==='r-cir'?'MDR→CIR':
+               srcId==='r-mdr'&&dstId==='r-alu'?'MDR→ALU':
+               srcId==='r-alu'&&dstId==='r-acc'?'ALU→ACC':
+               srcId==='r-acc'&&dstId==='r-mdr'?'ACC→MDR':
+               srcId==='r-cir'&&dstId==='r-mar'?'CIR→MAR':
+               srcId==='r-mdr'&&dstId==='outputUnit'?'MDR→OUT':
+               srcId==='r-alu'&&dstId==='r-cu'?'ALU→CU':
+               srcId===dstId?'':
+               srcId.replace('r-','')+'→'+dstId.replace('r-','');
+
+  if(ltext){
+    const bg=document.createElementNS('http://www.w3.org/2000/svg','rect');
+    const tw=ltext.length*6.2+8;
+    bg.setAttribute('x',lx-tw/2);bg.setAttribute('y',ly-9);
+    bg.setAttribute('width',tw);bg.setAttribute('height',16);
+    bg.setAttribute('rx',3);bg.setAttribute('ry',3);
+    bg.setAttribute('fill','#04080d');bg.setAttribute('stroke',col);bg.setAttribute('stroke-width','0.8');
+    bg.setAttribute('opacity','0.9');
+    g.appendChild(bg);
+
+    const txt=document.createElementNS('http://www.w3.org/2000/svg','text');
+    txt.setAttribute('x',lx);txt.setAttribute('y',ly+1);
+    txt.setAttribute('class','arrow-label-txt');
+    txt.setAttribute('fill',col);txt.textContent=ltext;
+    g.appendChild(txt);
+  }
+}
+
+function clearArrows(){
+  document.getElementById('arrowGroup').innerHTML='';
+}
+
+// ════════════════════════════════════════════════════════
+// SYSTEM BUS LANES
+// Each micro-step supplies a busFlow map: { <bus>: {from, to, sig?} }.
+// A memory read/write engages all three lanes at once (address selects the
+// cell, control says READ/WRITE, data carries the value); purely internal
+// register transfers engage none. Direction of the animated pulse follows
+// the transfer: toward MEMORY/I·O (right) or toward the CPU (left).
+// ════════════════════════════════════════════════════════
+const MEM_SIDE=['RAM','MEM','I/O','ALL'];  // endpoints on the memory/IO side (right)
+function setBusFlow(flow){
+  flow=flow||{};
+  ['address','data','control'].forEach(bus=>{
+    const lane=document.getElementById('lane-'+bus);
+    const flowEl=document.getElementById('flow-'+bus);
+    if(!lane||!flowEl)return;
+    const f=flow[bus];
+    lane.classList.remove('active','to-left','to-right','internal');
+    if(f){
+      const toMem=MEM_SIDE.includes(f.to);
+      lane.classList.add('active', toMem?'to-right':'to-left');
+      if(f.internal) lane.classList.add('internal');
+      const arrow=toMem?'▸':'◂';
+      const sig=f.sig?` <span class="sig">[${f.sig}]</span>`:'';
+      if(f.from===f.to){
+        flowEl.innerHTML=`${f.from} <span class="fl-arrow">⟳</span>${sig}`;
+      }else{
+        const note=f.internal?' <span class="sig">· internal</span>':'';
+        flowEl.innerHTML=`${f.from} <span class="fl-arrow">${arrow}</span> ${f.to}${sig}${note}`;
+      }
+    }else{
+      flowEl.innerHTML='<span class="idle">— idle —</span>';
+    }
+  });
+}
+
+// ════════════════════════════════════════════════════════
+// HELPERS
+// ════════════════════════════════════════════════════════
+function memRead(addr){const r=memory.find(x=>x.a===addr);return r?r.v:0;}
+function parseInstr(raw){const p=String(raw).trim().split(/\s+/);return{op:p[0].toUpperCase(),arg:p[1]?parseInt(p[1]):null};}
+
+function renderMem(){
+  const tb=document.getElementById('memBody');tb.innerHTML='';
+  memory.forEach(row=>{
+    const tr=document.createElement('tr');tr.id='mrow-'+row.a;
+    const tc=row.t==='I'?'ib':'db',tl=row.t==='I'?'INSTR':'DATA';
+    tr.innerHTML=`<td class="addr-c">${row.a}</td><td id="mcell-${row.a}">${row.v}</td><td><span class="tbadge ${tc}">${tl}</span></td><td style="font-size:7.5px;color:var(--dim);">${row.l}</td>`;
+    tb.appendChild(tr);
+  });
+}
+
+function updateMemCell(addr,val){
+  const c=document.getElementById('mcell-'+addr);if(c){c.textContent=val;c.style.color='var(--orange)';}
+  const r=memory.find(x=>x.a===addr);if(r)r.v=val;
+}
+
+function highlightMemRow(addr,cls){
+  document.querySelectorAll('.mem-table tr').forEach(r=>r.classList.remove('row-fetch','row-read','row-write'));
+  const tr=document.getElementById('mrow-'+addr);if(tr)tr.classList.add(cls);
+}
+function clearMemHighlight(){document.querySelectorAll('.mem-table tr').forEach(r=>r.classList.remove('row-fetch','row-read','row-write'));}
+
+function clearRegHighlights(){
+  document.querySelectorAll('.reg').forEach(r=>r.classList.remove('active-src','active-dst','active-exec'));
+}
+
+function setReg(id,val,flash){
+  const el=document.getElementById('v-'+id);if(!el)return;
+  el.textContent=String(val);
+  if(flash){el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),700);}
+}
+function updateRegs(flash){
+  setReg('pc',pc,flash);setReg('mar',mar,flash);setReg('mdr',mdr,flash);
+  setReg('cir',cir,flash);setReg('cu',cu,flash);setReg('alu',alu,flash);setReg('acc',acc,flash);
+}
+
+function setCycleStrip(active){
+  for(let i=0;i<6;i++){
+    const el=document.getElementById('cs-'+i);if(!el)continue;
+    el.classList.remove('active','done');
+    if(i<active)el.classList.add('done');
+    if(i===active)el.classList.add('active');
+  }
+}
+function clearCycleStrip(){for(let i=0;i<6;i++){const e=document.getElementById('cs-'+i);if(e)e.classList.remove('active','done');}}
+
+function setExplain(phase,text){
+  document.getElementById('exPhase').textContent=phase;
+  document.getElementById('exText').innerHTML=text;
+}
+
+function log(html,cls=''){
+  const a=document.getElementById('logArea');
+  const d=document.createElement('div');d.className='ll '+(cls||'');
+  d.innerHTML=html;a.appendChild(d);a.scrollTop=a.scrollHeight;
+}
+function clearLog(){document.getElementById('logArea').innerHTML='';}
+
+function setStatus(txt,state){
+  document.getElementById('stxt').textContent=txt;
+  const d=document.getElementById('sdot');d.className='sdot'+(state?' '+state:'');
+}
+
+function updateClock(){
+  document.getElementById('clkTotal').textContent=clkTotal;
+  document.getElementById('clkInstr').textContent=clkInstr;
+}
+
+function halt(){
+  halted=true;stopAuto();clearArrows();clearRegHighlights();setBusFlow(null);
+  cu='HALTED';updateRegs(true);clearCycleStrip();
+  setStatus('HALTED — DONE','done');
+  setExplain('PROGRAM COMPLETE',`CPU has executed all instructions. Final <span class="g">ACC = <span class="o">${acc}</span></span>. Press <strong>RESET</strong> to run again.`);
+  log(`<span class="g">▸ CPU HALTED.</span> Final ACC = <span class="o">${acc}</span>.`,'cur');
+  document.getElementById('btnStep').disabled=true;
+  document.getElementById('btnAuto').disabled=true;
+}
+
+function resetSim(){
+  stopAuto();if(!curProg)return;
+  memory=curProg.mem.map(r=>({...r}));
+  acc=0;pc=0;mar=0;mdr=0;cir='—';cu='—';alu='—';
+  microSteps=[];microIdx=0;halted=false;cmpFlag='';
+  clkTotal=0;clkInstr=0;updateClock();
+  renderMem();updateRegs(false);clearCycleStrip();clearArrows();clearRegHighlights();clearMemHighlight();setBusFlow(null);
+  document.getElementById('outVal').textContent='—';
+  document.getElementById('outVal').classList.remove('lit');
+  document.getElementById('btnStep').disabled=false;
+  document.getElementById('btnAuto').disabled=false;
+  setStatus('READY','');
+  clearLog();
+  setExplain('RESET',`Program reset. Press <strong>NEXT STEP</strong> to begin again.`);
+  buildMicroSteps();
+  log('CPU reset. PC=0. Ready.','cur');
+}
+
+// Auto run
+function toggleAuto(){if(autoOn)stopAuto();else startAuto();}
+function startAuto(){
+  if(halted)return;
+  autoOn=true;document.getElementById('btnAuto').textContent='⏸ PAUSE';
+  setStatus('AUTO RUNNING…','run');runNext();
+}
+function runNext(){
+  if(!autoOn||halted)return;
+  step();
+  if(!halted){const spd=parseInt(document.getElementById('spd').value);autoTimer=setTimeout(runNext,2100-spd);}
+}
+function stopAuto(){
+  autoOn=false;clearTimeout(autoTimer);
+  document.getElementById('btnAuto').textContent='⏵ AUTO';
+  if(!halted)setStatus('PAUSED','');
+}
+
+// ════════════════════════════════════════════════════════
+// CUSTOM PROGRAM EDITOR
+// ════════════════════════════════════════════════════════
+const VALID_OPS=['LDA','STA','ADD','SUB','MUL','DIV','MOD','CMP','OUT','HLT'];
+const EXAMPLE_CODE=`LDA 100\nADD 101\nSUB 102\nSTA 103\nOUT 103\nHLT\n100: 8\n101: 2\n102: 3\n103: 0`;
+
+function toggleCustom(){
+  const ed=document.getElementById('customEditor');
+  const btn=document.getElementById('btnCustomTgl');
+  const open=ed.style.display==='none';
+  ed.style.display=open?'block':'none';
+  btn.classList.toggle('active',open);
+  if(open&&!document.getElementById('customCode').value.trim()) fillExample();
+}
+function fillExample(){
+  document.getElementById('customCode').value=EXAMPLE_CODE;
+  setCeErr('',false);
+}
+function setCeErr(msg,ok){
+  const el=document.getElementById('ceErr');
+  el.textContent=msg; el.classList.toggle('ok',!!ok);
+}
+
+// Parse the textarea into a memory array. Returns {mem} or {error}.
+function parseCustom(text){
+  const instr=[], data=[];
+  const lines=text.split('\n');
+  for(let i=0;i<lines.length;i++){
+    let line=lines[i].split('#')[0].trim();   // strip comments
+    if(!line) continue;
+    const dm=line.match(/^(\d+)\s*:\s*(.+)$/);  // "addr: value" → data
+    if(dm){
+      const addr=parseInt(dm[1]), raw=dm[2].trim();
+      const num=Number(raw);
+      if(Number.isNaN(num)) return {error:`Line ${i+1}: data value "${raw}" is not a number.`};
+      data.push({a:addr, v:num, t:'D', l:'='+num});
+      continue;
+    }
+    // otherwise an instruction
+    const parts=line.split(/\s+/);
+    const op=parts[0].toUpperCase();
+    if(!VALID_OPS.includes(op)) return {error:`Line ${i+1}: unknown instruction "${parts[0]}".`};
+    if(op!=='HLT'){
+      if(parts.length<2) return {error:`Line ${i+1}: ${op} needs an address operand.`};
+      if(Number.isNaN(parseInt(parts[1]))) return {error:`Line ${i+1}: operand "${parts[1]}" is not an address.`};
+    }
+    instr.push({a:instr.length, v:op==='HLT'?'HLT':op+' '+parseInt(parts[1]), t:'I', l:''});
+  }
+  if(!instr.length) return {error:'No instructions found. Add at least one instruction line.'};
+  // data must not overlap the instruction area (0 … instr.length-1)
+  const dupe=new Set();
+  for(const d of data){
+    if(d.a<instr.length) return {error:`Data address ${d.a} overlaps the instruction area (0–${instr.length-1}). Use higher addresses (e.g. 100+).`};
+    if(dupe.has(d.a)) return {error:`Duplicate data address ${d.a}.`};
+    dupe.add(d.a);
+  }
+  return {mem:[...instr, ...data]};
+}
+
+function loadCustom(){
+  const text=document.getElementById('customCode').value;
+  const res=parseCustom(text);
+  if(res.error){ setCeErr('✖ '+res.error,false); return; }
+  setCeErr('✔ Loaded OK.',true);
+  document.querySelectorAll('.pb').forEach(b=>b.classList.remove('active'));
+  document.getElementById('btnCustomTgl').classList.add('active');
+  applyProg({name:'CUSTOM', desc:'Your custom program.', mem:res.mem});
+}
+
+// ════════════════════════════════════════════════════════
+// KEYBOARD SHORTCUTS  —  Space: step · A: auto · R: reset
+// ════════════════════════════════════════════════════════
+document.addEventListener('keydown',e=>{
+  const t=e.target;
+  if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'))return; // don't hijack typing
+  if(e.code==='Space'){
+    if(!document.getElementById('btnStep').disabled){e.preventDefault();step();}
+  }else if(e.key==='a'||e.key==='A'){
+    if(!document.getElementById('btnAuto').disabled){e.preventDefault();toggleAuto();}
+  }else if(e.key==='r'||e.key==='R'){
+    if(!document.getElementById('btnReset').disabled){e.preventDefault();resetSim();}
+  }
+});
+
+// Init
+buildProgBtns();
+buildCycleStrip();
+</script>
+</body>
+</html>
+

@@ -2,21 +2,25 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { Compass, FileText, LayoutList, Sparkles } from "lucide-react";
+import { Compass, FileText, LayoutList, RotateCcw, Sparkles, Volume2, VolumeX } from "lucide-react";
 import type { SiteContent } from "@/types/portfolio";
 import { STATIONS, STATION_MAP } from "@/lib/stations";
 import { usePortfolioStore } from "@/store/usePortfolioStore";
+import { playClick } from "@/lib/sound";
 
 export function NavigationHud({ site }: { site: SiteContent }) {
   const activeStation = usePortfolioStore((s) => s.activeStation);
   const heroDismissed = usePortfolioStore((s) => s.heroDismissed);
   const exploreMode = usePortfolioStore((s) => s.exploreMode);
   const drawerOpen = usePortfolioStore((s) => s.drawerOpen);
+  const soundEnabled = usePortfolioStore((s) => s.soundEnabled);
   const goToStation = usePortfolioStore((s) => s.goToStation);
   const showHero = usePortfolioStore((s) => s.showHero);
   const toggleExploreMode = usePortfolioStore((s) => s.toggleExploreMode);
   const toggleAiGuide = usePortfolioStore((s) => s.toggleAiGuide);
   const closeDrawer = usePortfolioStore((s) => s.closeDrawer);
+  const toggleSound = usePortfolioStore((s) => s.toggleSound);
+  const resetCameraView = usePortfolioStore((s) => s.resetCameraView);
 
   const isDark = STATION_MAP[activeStation].isDarkMood;
 
@@ -34,24 +38,31 @@ export function NavigationHud({ site }: { site: SiteContent }) {
       }
       const match = STATIONS.find((s) => s.shortcut === e.key);
       if (match) {
+        if (soundEnabled) playClick();
         goToStation(match.id, match.id !== "hub");
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [closeDrawer, goToStation]);
+  }, [closeDrawer, goToStation, soundEnabled]);
 
   const barSurface = isDark
     ? "border-slate-700/70 bg-slate-900/78 text-slate-100"
     : "border-slate-900/10 bg-white/85 text-[#141d2e]";
 
+  const iconBtnCls = isDark
+    ? "text-slate-200 hover:bg-slate-800"
+    : "text-slate-700 hover:bg-slate-100";
+
   return (
     <>
-      {/* Top Bar */}
       <header className="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-center justify-between gap-2 p-3 sm:p-5">
         <button
           type="button"
-          onClick={showHero}
+          onClick={() => {
+            if (soundEnabled) playClick();
+            showHero();
+          }}
           className={`pointer-events-auto rounded-full border px-3.5 py-1.5 font-display text-sm font-semibold shadow-sm backdrop-blur-md transition ${barSurface}`}
         >
           {site.name}
@@ -63,7 +74,10 @@ export function NavigationHud({ site }: { site: SiteContent }) {
         >
           <button
             type="button"
-            onClick={toggleAiGuide}
+            onClick={() => {
+              if (soundEnabled) playClick();
+              toggleAiGuide();
+            }}
             className="inline-flex items-center gap-1.5 rounded-full bg-[#2563eb] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-blue-500"
           >
             <Sparkles className="h-3.5 w-3.5" />
@@ -72,13 +86,12 @@ export function NavigationHud({ site }: { site: SiteContent }) {
 
           <button
             type="button"
-            onClick={toggleExploreMode}
+            onClick={() => {
+              if (soundEnabled) playClick();
+              toggleExploreMode();
+            }}
             className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-medium transition ${
-              exploreMode
-                ? "bg-emerald-600 text-white"
-                : isDark
-                  ? "text-slate-200 hover:bg-slate-800"
-                  : "text-slate-700 hover:bg-slate-100"
+              exploreMode ? "bg-emerald-600 text-white" : iconBtnCls
             }`}
             title="Toggle WASD free-walk mode"
           >
@@ -88,13 +101,40 @@ export function NavigationHud({ site }: { site: SiteContent }) {
             </span>
           </button>
 
+          <button
+            type="button"
+            onClick={() => {
+              if (soundEnabled) playClick();
+              resetCameraView();
+            }}
+            className={`inline-flex items-center justify-center rounded-full p-1.5 transition ${iconBtnCls}`}
+            title="Reset camera framing"
+            aria-label="Reset camera view"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              toggleSound();
+            }}
+            className={`inline-flex items-center justify-center rounded-full p-1.5 transition ${
+              soundEnabled ? "bg-blue-600/15 text-blue-600" : iconBtnCls
+            }`}
+            title={soundEnabled ? "Mute subtle UI audio" : "Enable subtle UI audio"}
+            aria-label={soundEnabled ? "Mute sound" : "Enable sound"}
+          >
+            {soundEnabled ? (
+              <Volume2 className="h-3.5 w-3.5" />
+            ) : (
+              <VolumeX className="h-3.5 w-3.5" />
+            )}
+          </button>
+
           <Link
             href="/plain"
-            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-medium transition ${
-              isDark
-                ? "text-slate-200 hover:bg-slate-800"
-                : "text-slate-700 hover:bg-slate-100"
-            }`}
+            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-medium transition ${iconBtnCls}`}
           >
             <LayoutList className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Plain view</span>
@@ -102,11 +142,7 @@ export function NavigationHud({ site }: { site: SiteContent }) {
 
           <Link
             href="/cv"
-            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-medium transition ${
-              isDark
-                ? "text-slate-200 hover:bg-slate-800"
-                : "text-slate-700 hover:bg-slate-100"
-            }`}
+            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-medium transition ${iconBtnCls}`}
           >
             <FileText className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">CV</span>
@@ -114,14 +150,12 @@ export function NavigationHud({ site }: { site: SiteContent }) {
         </nav>
       </header>
 
-      {/* Free-walk hint pill */}
       {exploreMode && (
         <div className="pointer-events-none fixed left-1/2 top-16 z-20 -translate-x-1/2 rounded-full border border-emerald-500/40 bg-slate-900/90 px-4 py-1.5 text-xs font-medium text-emerald-200 shadow-lg backdrop-blur-md">
           Use WASD or Arrow keys to walk · Press E near a station to open
         </div>
       )}
 
-      {/* Hub Skill Cloud (slim strip above bottom dock so 3D stations stay completely unobstructed) */}
       {heroDismissed && activeStation === "hub" && !drawerOpen && !exploreMode && (
         <aside
           aria-label="Core skill cloud"
@@ -131,7 +165,19 @@ export function NavigationHud({ site }: { site: SiteContent }) {
             <span className="mr-1 text-[11px] font-semibold text-[#141d2e]">
               Skills
             </span>
-            {["Python", "TypeScript", "PyTorch", "Next.js", "FastAPI", "PostgreSQL", "Docker", "Cloudflare", "n8n", "Cambridge CS"].map((skill) => (
+            {[
+              "Python",
+              "TypeScript",
+              "PyTorch",
+              "Next.js",
+              "FastAPI",
+              "PostgreSQL",
+              "Docker",
+              "Caddy",
+              "Cloudflare",
+              "n8n",
+              "Cambridge CS",
+            ].map((skill) => (
               <span
                 key={skill}
                 className="rounded-full bg-slate-100/90 px-2 py-0.5 text-[11px] font-medium text-slate-700"
@@ -143,7 +189,6 @@ export function NavigationHud({ site }: { site: SiteContent }) {
         </aside>
       )}
 
-      {/* Bottom Floating Navigation Dock */}
       <nav
         aria-label="Studio stations"
         className="pointer-events-none fixed inset-x-0 bottom-3 z-20 flex justify-center px-3 sm:bottom-5"
@@ -157,13 +202,12 @@ export function NavigationHud({ site }: { site: SiteContent }) {
               <button
                 key={st.id}
                 type="button"
-                onClick={() => goToStation(st.id, st.id !== "hub")}
+                onClick={() => {
+                  if (soundEnabled) playClick();
+                  goToStation(st.id, st.id !== "hub");
+                }}
                 className={`whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition ${
-                  isActive
-                    ? "text-white shadow-sm"
-                    : isDark
-                      ? "text-slate-200 hover:bg-slate-800"
-                      : "text-slate-700 hover:bg-slate-100"
+                  isActive ? "text-white shadow-sm" : iconBtnCls
                 }`}
                 style={isActive ? { backgroundColor: st.accentColor } : undefined}
               >

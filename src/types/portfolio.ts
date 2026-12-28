@@ -31,6 +31,9 @@ export interface SiteContent {
   heroSkipLabel: string;
   location: string;
   email: string;
+  portrait?: string;
+  cvPdfUrl?: string;
+  avatarGlbUrl?: string | null;
   domains: {
     portfolio: string;
     projects: string;

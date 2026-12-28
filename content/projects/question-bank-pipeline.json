@@ -9,8 +9,10 @@
   "stack": ["Python", "PDF Parsing", "Rule-based NLP", "PostgreSQL", "Markdown"],
   "status": "building",
   "impact": "Speeds up internal curriculum indexing while keeping quality checks deterministic and auditable.",
-  "links": [],
-  "images": [],
+  "links": [
+    { "label": "Live Platform (TopicalHub)", "url": "https://topical.injamam.dev/" }
+  ],
+  "images": ["/images/projects/question-bank-pipeline.jpg"],
   "permissionToPublish": "Active internal pipeline — no exam-board question content displayed.",
   "isGroupProject": false
 }

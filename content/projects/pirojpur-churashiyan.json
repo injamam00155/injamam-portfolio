@@ -10,9 +10,10 @@
   "status": "archived",
   "impact": "Replaced manual registration lists for a regional community event.",
   "links": [
+    { "label": "Live Site", "url": "https://pirojpur.churashiyan.com/" },
     { "label": "GitHub", "url": "https://github.com/injamam00155/churashiyan" }
   ],
-  "images": [],
+  "images": ["/images/projects/pirojpur-churashiyan.jpg"],
   "permissionToPublish": "Public GitHub repo.",
   "isGroupProject": false
 }

@@ -58,6 +58,16 @@ export function FoundrySection({
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {filtered.map((proj) => (
           <article key={proj.slug} className={cardCls}>
+            {proj.images[0] && (
+              <div className="mb-2.5 overflow-hidden rounded-lg border border-slate-700/40 bg-slate-900">
+                <img
+                  src={proj.images[0]}
+                  alt={`${proj.title} preview`}
+                  loading="lazy"
+                  className="aspect-video w-full object-cover object-top transition duration-300 hover:scale-[1.02]"
+                />
+              </div>
+            )}
             <div className="flex items-start justify-between gap-2">
               <h3 className={`font-display text-sm font-semibold ${headingCls}`}>
                 {proj.title}

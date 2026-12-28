@@ -17,9 +17,18 @@ export function HeroOverlay({ site }: { site: SiteContent }) {
       <div />
 
       <div className="pointer-events-auto max-w-xl rounded-2xl border border-slate-900/10 bg-white/88 p-6 shadow-xl backdrop-blur-md sm:p-8">
-        <h1 className="font-display text-3xl font-semibold tracking-tight text-[#141d2e] sm:text-4xl">
-          {site.name}
-        </h1>
+        <div className="flex items-center gap-3.5">
+          {site.portrait && (
+            <img
+              src={site.portrait}
+              alt={site.name}
+              className="h-14 w-14 rounded-full border border-slate-200 object-cover shadow-sm"
+            />
+          )}
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-[#141d2e] sm:text-4xl">
+            {site.name}
+          </h1>
+        </div>
         <p className="mt-2 font-display text-lg font-medium leading-snug text-[#1e293b] sm:text-xl">
           {site.headline}
         </p>
@@ -35,13 +44,14 @@ export function HeroOverlay({ site }: { site: SiteContent }) {
           >
             {site.heroCtaPrimary}
           </button>
-          <Link
-            href="/cv"
+          <a
+            href={site.cvPdfUrl ?? "/cv"}
+            download={site.cvPdfUrl ? "Injamam_ul_Haque_CV.pdf" : undefined}
             className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-[#141d2e] transition hover:bg-slate-50"
           >
             <FileText className="h-4 w-4" />
             {site.heroCtaSecondary}
-          </Link>
+          </a>
           <button
             type="button"
             onClick={dismissHero}

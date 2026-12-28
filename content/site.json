@@ -8,6 +8,9 @@
   "heroSkipLabel": "Skip 3D",
   "location": "Dhaka, Bangladesh",
   "email": "connect@injamamhaque.com",
+  "portrait": "/images/injamam-portrait.jpg",
+  "cvPdfUrl": "/Injamam_ul_Haque_CV.pdf",
+  "avatarGlbUrl": null,
   "domains": {
     "portfolio": "https://injamamhaque.com",
     "projects": "https://injamam.dev"
@@ -81,13 +84,6 @@
       "label": "ResearchGate",
       "handle": "Injamam-Ul-Haque",
       "url": "https://www.researchgate.net/profile/Injamam-Ul-Haque"
-    },
-    {
-      "id": "ili-social",
-      "label": "ILI Facebook & Instagram",
-      "handle": "Inspired Learning with Injamam (link coming soon)",
-      "url": "https://injamamhaque.com/#teaching",
-      "placeholder": true
     }
   ],
   "publishChecklistNote": "No home address, phone number, date of birth, or referees appear on this public site or the downloadable CV."

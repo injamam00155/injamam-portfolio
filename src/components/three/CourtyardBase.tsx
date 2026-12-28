@@ -1,16 +1,65 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import * as THREE from "three";
+import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import { INTERACTIVE_STATIONS } from "@/lib/stations";
 import { usePortfolioStore } from "@/store/usePortfolioStore";
+import { playClick } from "@/lib/sound";
+
+function WalkTargetMarker({ target }: { target: [number, number] }) {
+  const ringRef = useRef<THREE.Mesh>(null);
+  useFrame((state) => {
+    if (!ringRef.current) return;
+    const pulse = 1 + Math.sin(state.clock.elapsedTime * 6) * 0.16;
+    ringRef.current.scale.set(pulse, pulse, 1);
+  });
+  return (
+    <mesh
+      ref={ringRef}
+      position={[target[0], 0.045, target[1]]}
+      rotation-x={-Math.PI / 2}
+    >
+      <ringGeometry args={[0.24, 0.34, 32]} />
+      <meshStandardMaterial
+        color="#38bdf8"
+        emissive="#0ea5e9"
+        emissiveIntensity={1.6}
+        transparent
+        opacity={0.85}
+        toneMapped={false}
+      />
+    </mesh>
+  );
+}
 
 export function CourtyardBase() {
   const isDarkMood = usePortfolioStore((s) =>
     ["research", "foundry", "deployments"].includes(s.activeStation)
   );
+  const walkTarget = usePortfolioStore((s) => s.walkTarget);
+  const setWalkTarget = usePortfolioStore((s) => s.setWalkTarget);
+  const dismissHero = usePortfolioStore((s) => s.dismissHero);
+  const closeDrawer = usePortfolioStore((s) => s.closeDrawer);
+  const soundEnabled = usePortfolioStore((s) => s.soundEnabled);
 
-  // Build radiating walkway strips from origin to each station
+  const handleFloorClick = (e: ThreeEvent<MouseEvent>) => {
+    // Ignore OrbitControls drag releases
+    if (e.delta > 6) return;
+    e.stopPropagation();
+    let x = e.point.x;
+    let z = e.point.z;
+    const r = Math.hypot(x, z);
+    if (r > 6.85) {
+      x = (x / r) * 6.85;
+      z = (z / r) * 6.85;
+    }
+    if (soundEnabled) playClick();
+    dismissHero();
+    closeDrawer();
+    setWalkTarget([x, z]);
+  };
+
   const walkways = useMemo(() => {
     return INTERACTIVE_STATIONS.map((st) => {
       const target = new THREE.Vector3(...st.position);
@@ -34,19 +83,24 @@ export function CourtyardBase() {
 
   return (
     <group>
-      {/* Main architectural octagonal plinth */}
-      <mesh position={[0, -0.35, 0]} receiveShadow castShadow>
+      {/* Main architectural octagonal plinth (supports mobile/desktop tap-to-walk) */}
+      <mesh
+        position={[0, -0.35, 0]}
+        receiveShadow
+        castShadow
+        onClick={handleFloorClick}
+      >
         <cylinderGeometry args={[8.1, 8.5, 0.7, 16]} />
         <meshStandardMaterial color={stoneColor} roughness={0.86} metalness={0.05} />
       </mesh>
 
-      {/* Chamfered underside tier */}
+      {walkTarget && <WalkTargetMarker target={walkTarget} />}
+
       <mesh position={[0, -0.95, 0]} receiveShadow>
         <cylinderGeometry args={[7.4, 5.8, 0.52, 16]} />
         <meshStandardMaterial color={rimColor} roughness={0.88} metalness={0.08} />
       </mesh>
 
-      {/* Outer thin drafting ring */}
       <mesh position={[0, 0.015, 0]} rotation-x={-Math.PI / 2} receiveShadow>
         <ringGeometry args={[7.55, 7.66, 64]} />
         <meshStandardMaterial
@@ -56,7 +110,6 @@ export function CourtyardBase() {
         />
       </mesh>
 
-      {/* Center Hub compass dais */}
       <mesh position={[0, 0.03, 0]} receiveShadow>
         <cylinderGeometry args={[1.55, 1.65, 0.06, 32]} />
         <meshStandardMaterial color={hubRingColor} roughness={0.75} metalness={0.12} />
@@ -71,7 +124,6 @@ export function CourtyardBase() {
         />
       </mesh>
 
-      {/* Radiating walkways from hub to each station */}
       {walkways.map((w) => (
         <group key={w.id} position={w.position} rotation={w.rotation}>
           <mesh receiveShadow>
@@ -90,7 +142,6 @@ export function CourtyardBase() {
         </group>
       ))}
 
-      {/* Subtle floating peripheral architectural plinths for depth */}
       <mesh position={[-9.8, -1.6, 5.2]} rotation={[0, 0.4, 0]}>
         <boxGeometry args={[1.4, 0.5, 1.4]} />
         <meshStandardMaterial color={rimColor} roughness={0.85} />
@@ -108,7 +159,6 @@ export function CourtyardBase() {
         <meshStandardMaterial color={rimColor} roughness={0.85} />
       </mesh>
 
-      {/* Low studio planters along outer courtyard edges */}
       {[
         [-3.2, 0, 6.2],
         [2.8, 0, 6.1],

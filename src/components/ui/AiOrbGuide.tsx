@@ -1,108 +1,89 @@
 "use client";
 
 import { useState } from "react";
-import { Send, Sparkles, X } from "lucide-react";
+import { Loader2, Send, Sparkles, X } from "lucide-react";
 import type { PortfolioData, StationId } from "@/types/portfolio";
 import { usePortfolioStore } from "@/store/usePortfolioStore";
+import { playChime } from "@/lib/sound";
 
-interface GuideReply {
+interface OrbReply {
   question: string;
   answer: string;
   station: StationId;
   stationLabel: string;
+  drawerAnchor: string | null;
+  matchedTitles: string[];
+  mode: "live-llm" | "local";
 }
 
 const PRESETS = [
-  "Show his IEEE papers",
+  "Walk me through CNN-BIDNet",
   "What does he deploy on?",
-  "Tell me about ILI & teaching",
-  "What AI engineering systems has he built?",
+  "Launch the teaching simulators",
+  "What AI systems has he built?",
   "Show education & certifications",
 ];
-
-function answerQuery(q: string, data: PortfolioData): GuideReply {
-  const lower = q.toLowerCase();
-
-  if (/(paper|ieee|research|publication|bidnet|lstm|citation|orcid|scopus|scholar|review)/.test(lower)) {
-    return {
-      question: q,
-      answer: `Injamam has ${data.research.metrics.publications} peer-reviewed IEEE Access papers (${data.research.metrics.googleScholarCitations} Google Scholar citations, ${data.research.metrics.scopusCitations} Scopus citations): CNN-BIDNet (first author, May 2024) and LSTM-DNN stock forecasting on 26 datasets (third author, July 2024), plus IEEE Access peer-reviewer recognition.`,
-      station: "research",
-      stationLabel: "Research & Publications",
-    };
-  }
-  if (/(deploy|docker|vps|cloudflare|infra|host|vercel|render|neon|n8n|resend|brevo|server)/.test(lower)) {
-    return {
-      question: q,
-      answer: `He runs production work across Cloudflare DNS & R2, Vercel, Render, Neon PostgreSQL, GitHub Pages, Linux VPS with Docker and n8n, plus Resend and Brevo for transactional email. On-demand AI compute uses Vast.ai, RunPod, and Ollama.`,
-      station: "deployments",
-      stationLabel: "Deployments & Infra",
-    };
-  }
-  if (/(teach|ili|glenrich|school|student|cambridge|igcse|simulator|von neumann|trace)/.test(lower)) {
-    return {
-      question: q,
-      answer: `He has 8 years of Cambridge teaching and tutoring across Physics, Chemistry, Maths, and CS. He teaches Senior CS at Glenrich International School Uttara and founded Inspired Learning with Injamam (2 Dhaka centres), complete with OneNote notebooks, 6 Custom GPT tutors, and interactive CS simulators.`,
-      station: "teaching",
-      stationLabel: "Teaching & Mentorship",
-    };
-  }
-  if (/(cert|education|degree|gpa|iub|ielts|award|anthropic|kaggle|hackerrank|experience|about)/.test(lower)) {
-    return {
-      question: q,
-      answer: `BSc in Computer Science from IUB (CGPA 3.88/4.00, 2024), Cambridge A Level (2A* 2A) and O Level (6A* 3A), IELTS Academic 7.5 (C1, Nov 2026), ${data.credentials.certifications.length} certifications (including Anthropic 2026, Cambridge PD 2026, IIT DU EDGE AI, HackerRank, Kaggle, Coursera), and Daily Star + Dean's/VC Honor List awards.`,
-      station: "credentials",
-      stationLabel: "Education, Certs & Awards",
-    };
-  }
-  if (/(foundry|whatsapp|automation|potato|edubot|alumni|air quality|khaddya|e-school|lab)/.test(lower)) {
-    return {
-      question: q,
-      answer: `The AI Foundry separates experiments and older projects from client case studies: ILI Connect (WhatsApp Cloud API), n8n automations, shared agent skills, earlier ML notebooks (potato leaf disease, product recommender, EduBot), and archived university web apps.`,
-      station: "foundry",
-      stationLabel: "AI Foundry",
-    };
-  }
-  if (/(contact|email|github|linkedin|hire|cv|resume)/.test(lower)) {
-    return {
-      question: q,
-      answer: `You can reach Injamam at ${data.site.email}, explore GitHub/LinkedIn/ORCID links, or open the privacy-safe printable public CV.`,
-      station: "contact",
-      stationLabel: "Contact",
-    };
-  }
-
-  // Fallback matched across FDE case studies
-  return {
-    question: q,
-    answer: `Injamam builds forward-deployed systems including the ILI Coaching Management System (Next.js, FastAPI, PostgreSQL + Google Sheets master), an event registration & bKash ID platform, a CP-SAT school timetable optimiser, a structured question bank pipeline, a DOCX worksheet generator, and AI data annotation work through G2i.`,
-    station: "fde",
-    stationLabel: "AI & Forward Deployed",
-  };
-}
 
 export function AiOrbGuide({ data }: { data: PortfolioData }) {
   const aiGuideOpen = usePortfolioStore((s) => s.aiGuideOpen);
   const setAiGuideOpen = usePortfolioStore((s) => s.setAiGuideOpen);
   const goToStation = usePortfolioStore((s) => s.goToStation);
+  const soundEnabled = usePortfolioStore((s) => s.soundEnabled);
 
   const [input, setInput] = useState("");
-  const [reply, setReply] = useState<GuideReply | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [autoWalk, setAutoWalk] = useState(true);
+  const [reply, setReply] = useState<OrbReply | null>(null);
+  const [history, setHistory] = useState<{ role: "user" | "assistant"; text: string }[]>([]);
 
   if (!aiGuideOpen) return null;
 
-  const submit = (text: string) => {
+  const submit = async (text: string) => {
     const trimmed = text.trim();
-    if (!trimmed) return;
-    setReply(answerQuery(trimmed, data));
+    if (!trimmed || loading) return;
+    setLoading(true);
     setInput("");
+
+    try {
+      const res = await fetch("/api/orb", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: trimmed, history: history.slice(-6) }),
+      });
+      if (!res.ok) throw new Error("Failed");
+      const json = (await res.json()) as Omit<OrbReply, "question">;
+      const fullReply: OrbReply = { question: trimmed, ...json };
+      setReply(fullReply);
+      setHistory((prev) => [
+        ...prev.slice(-4),
+        { role: "user", text: trimmed },
+        { role: "assistant", text: json.answer },
+      ]);
+      if (soundEnabled) playChime();
+      if (autoWalk) {
+        // Walk the 3D avatar to the station immediately while keeping the answer open
+        goToStation(json.station, false, json.drawerAnchor);
+      }
+    } catch {
+      setReply({
+        question: trimmed,
+        answer: `Could not reach the assistant right now. You can jump straight to any station using the bottom dock or contact ${data.site.email}.`,
+        station: "fde",
+        stationLabel: "AI & Forward Deployed",
+        drawerAnchor: null,
+        matchedTitles: [],
+        mode: "local",
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <div
       role="dialog"
       aria-label="AI Orb Portfolio Guide"
-      className="fixed left-4 top-16 z-40 w-[calc(100vw-2rem)] max-w-sm rounded-2xl border border-blue-200 bg-white/95 p-4 shadow-2xl backdrop-blur-md"
+      className="fixed left-4 top-16 z-40 w-[calc(100vw-2rem)] max-w-sm rounded-2xl border border-blue-200 bg-white/96 p-4 shadow-2xl backdrop-blur-md"
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
@@ -110,11 +91,20 @@ export function AiOrbGuide({ data }: { data: PortfolioData }) {
             <Sparkles className="h-3.5 w-3.5" />
           </span>
           <div>
-            <div className="font-display text-sm font-semibold text-slate-900">
-              AI Orb guide
+            <div className="flex items-center gap-1.5 font-display text-sm font-semibold text-slate-900">
+              <span>AI Orb guide</span>
+              <span
+                className={`rounded-full px-1.5 py-0.5 text-[9px] font-medium ${
+                  reply?.mode === "live-llm"
+                    ? "bg-emerald-100 text-emerald-700"
+                    : "bg-slate-100 text-slate-600"
+                }`}
+              >
+                {reply?.mode === "live-llm" ? "AI Live" : "Local Index"}
+              </span>
             </div>
             <div className="text-[11px] text-slate-500">
-              Instant local search over portfolio data
+              Ask anything — the avatar guides you there
             </div>
           </div>
         </div>
@@ -128,33 +118,63 @@ export function AiOrbGuide({ data }: { data: PortfolioData }) {
         </button>
       </div>
 
-      {/* Preset prompt chips */}
-      <div className="mt-3 flex flex-wrap gap-1.5">
+      {/* Auto-walk preference */}
+      <label className="mt-2.5 flex cursor-pointer items-center gap-2 text-[11px] text-slate-600">
+        <input
+          type="checkbox"
+          checked={autoWalk}
+          onChange={(e) => setAutoWalk(e.target.checked)}
+          className="accent-blue-600"
+        />
+        Auto-walk avatar to matching 3D station
+      </label>
+
+      <div className="mt-2.5 flex flex-wrap gap-1.5">
         {PRESETS.map((prompt) => (
           <button
             key={prompt}
             type="button"
+            disabled={loading}
             onClick={() => submit(prompt)}
-            className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] text-slate-700 hover:border-blue-300 hover:bg-blue-50"
+            className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] text-slate-700 hover:border-blue-300 hover:bg-blue-50 disabled:opacity-50"
           >
             {prompt}
           </button>
         ))}
       </div>
 
-      {reply && (
+      {loading && (
+        <div className="mt-3 flex items-center gap-2 rounded-xl border border-blue-100 bg-blue-50/60 p-3 text-xs text-blue-700">
+          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          Searching portfolio & routing avatar...
+        </div>
+      )}
+
+      {!loading && reply && (
         <div className="mt-3 rounded-xl border border-blue-100 bg-blue-50/70 p-3 text-xs">
           <div className="font-medium text-slate-500">{reply.question}</div>
           <p className="mt-1 leading-relaxed text-slate-800">{reply.answer}</p>
+          {reply.matchedTitles.length > 0 && (
+            <div className="mt-2 flex flex-wrap gap-1">
+              {reply.matchedTitles.map((title) => (
+                <span
+                  key={title}
+                  className="rounded bg-white/85 px-1.5 py-0.5 text-[10px] font-medium text-blue-800"
+                >
+                  {title}
+                </span>
+              ))}
+            </div>
+          )}
           <button
             type="button"
             onClick={() => {
-              goToStation(reply.station, true);
+              goToStation(reply.station, true, reply.drawerAnchor);
               setAiGuideOpen(false);
             }}
             className="mt-2.5 rounded-lg bg-blue-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-600"
           >
-            Walk to {reply.stationLabel}
+            Open {reply.stationLabel}
           </button>
         </div>
       )}
@@ -175,8 +195,9 @@ export function AiOrbGuide({ data }: { data: PortfolioData }) {
         />
         <button
           type="submit"
+          disabled={loading}
           aria-label="Send question"
-          className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-600 text-white hover:bg-blue-500"
+          className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-600 text-white hover:bg-blue-500 disabled:opacity-50"
         >
           <Send className="h-3.5 w-3.5" />
         </button>

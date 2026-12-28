@@ -12,7 +12,7 @@
   "links": [
     { "label": "Live Demo", "url": "https://mis455-2021397.netlify.app/" }
   ],
-  "images": [],
+  "images": ["/images/projects/e-school.jpg"],
   "permissionToPublish": "Public demo.",
   "isGroupProject": false
 }

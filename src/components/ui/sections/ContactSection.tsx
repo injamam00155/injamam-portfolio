@@ -90,12 +90,21 @@ export function ContactSection({ site }: { site: SiteContent }) {
 
       {/* CV Download & Domains */}
       <div className="flex flex-wrap items-center gap-2.5">
+        {site.cvPdfUrl && (
+          <a
+            href={site.cvPdfUrl}
+            download="Injamam_ul_Haque_CV.pdf"
+            className="inline-flex items-center gap-2 rounded-full bg-[#141d2e] px-4 py-2 text-xs font-medium text-white hover:bg-slate-800"
+          >
+            <FileText className="h-3.5 w-3.5" />
+            Download PDF CV
+          </a>
+        )}
         <Link
           href="/cv"
-          className="inline-flex items-center gap-2 rounded-full bg-[#141d2e] px-4 py-2 text-xs font-medium text-white hover:bg-slate-800"
+          className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-800 hover:bg-slate-50"
         >
-          <FileText className="h-3.5 w-3.5" />
-          Open printable public CV
+          View printable CV
         </Link>
         <Link
           href="/plain"

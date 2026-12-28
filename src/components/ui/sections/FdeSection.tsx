@@ -27,6 +27,16 @@ export function FdeSection({ projects }: { projects: ProjectItem[] }) {
             key={proj.slug}
             className="rounded-xl border border-slate-200 bg-white/95 p-4 text-slate-900"
           >
+            {proj.images[0] && (
+              <div className="mb-3 overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
+                <img
+                  src={proj.images[0]}
+                  alt={`${proj.title} screenshot`}
+                  loading="lazy"
+                  className="aspect-video w-full object-cover object-top transition duration-300 hover:scale-[1.02]"
+                />
+              </div>
+            )}
             <div className="flex flex-wrap items-start justify-between gap-2">
               <h3 className="font-display text-base font-semibold text-slate-900">
                 {proj.title}

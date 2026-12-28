@@ -9,8 +9,10 @@
   "stack": ["Next.js", "FastAPI", "PostgreSQL", "Google Sheets API", "Docker"],
   "status": "live",
   "impact": "Centralised records across two centres while keeping a familiar spreadsheet source of truth for non-technical workflows.",
-  "links": [],
-  "images": [],
+  "links": [
+    { "label": "Live Demo (Sample Data)", "url": "https://demo.ili-cms.injamam.dev/" }
+  ],
+  "images": ["/images/projects/ili-cms.jpg"],
   "permissionToPublish": "Public case study using anonymised sample data.",
   "isGroupProject": false
 }

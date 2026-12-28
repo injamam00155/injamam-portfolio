@@ -1,7 +1,9 @@
 "use client";
 
+import { useEffect } from "react";
 import dynamic from "next/dynamic";
 import type { PortfolioData } from "@/types/portfolio";
+import { usePortfolioStore, type FleetStatusPayload } from "@/store/usePortfolioStore";
 import { HeroOverlay } from "./HeroOverlay";
 import { NavigationHud } from "./NavigationHud";
 import { SectionDrawer } from "./SectionDrawer";
@@ -20,9 +22,28 @@ const PortfolioCanvas = dynamic(
 );
 
 export function PortfolioExperience({ data }: { data: PortfolioData }) {
+  const setLiveStatus = usePortfolioStore((s) => s.setLiveStatus);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/status")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload: FleetStatusPayload | null) => {
+        if (active && payload && Array.isArray(payload.services)) {
+          setLiveStatus(payload);
+        }
+      })
+      .catch(() => {
+        // Leave LEDs in amber fallback cleanly if offline
+      });
+    return () => {
+      active = false;
+    };
+  }, [setLiveStatus]);
+
   return (
     <main className="relative h-screen w-screen overflow-hidden bg-[#eaf0f6]">
-      <PortfolioCanvas />
+      <PortfolioCanvas avatarGlbUrl={data.site.avatarGlbUrl ?? null} />
       <NavigationHud site={data.site} />
       <HeroOverlay site={data.site} />
       <AiOrbGuide data={data} />

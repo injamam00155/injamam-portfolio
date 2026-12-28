@@ -1,17 +1,26 @@
 "use client";
 
-import { useRef, type RefObject } from "react";
+import { useRef, useState, type RefObject } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import { INTERACTIVE_STATIONS, type StationConfig } from "@/lib/stations";
 import { usePortfolioStore } from "@/store/usePortfolioStore";
+import { playClick } from "@/lib/sound";
 
 interface StationsProps {
   overlayRef: RefObject<HTMLDivElement | null>;
 }
 
-function TeachingProp() {
+const BIDNET_LAYERS = [
+  { name: "Input Frame", spec: "224×224 RGB surveillance feed", x: -0.78, h: 1.05, w: 0.72, color: "#93c5fd" },
+  { name: "Conv Feature Blocks", spec: "Spatial edge & mask cue extraction", x: -0.39, h: 0.92, w: 0.64, color: "#818cf8" },
+  { name: "Bi-Directional Fusion", spec: "Custom BIDNet dual-path context", x: 0.0, h: 0.8, w: 0.56, color: "#6366f1" },
+  { name: "Spatial Pooling", spec: "Compact high-signal embeddings", x: 0.39, h: 0.62, w: 0.44, color: "#a78bfa" },
+  { name: "Mask Classifier", spec: "Real-time compliant / alert output", x: 0.76, h: 0.44, w: 0.32, color: "#34d399" },
+];
+
+function TeachingProp({ onOpenSimulators }: { onOpenSimulators: () => void }) {
   return (
     <group>
       {/* Oak teaching desk */}
@@ -39,26 +48,32 @@ function TeachingProp() {
         <boxGeometry args={[0.34, 0.08, 0.25]} />
         <meshStandardMaterial color="#d97706" roughness={0.7} />
       </mesh>
-      {/* Sage chalkboard / presentation panel */}
-      <mesh position={[0, 1.32, -0.45]} castShadow>
-        <boxGeometry args={[1.95, 1.15, 0.1]} />
-        <meshStandardMaterial color="#8c6239" roughness={0.68} />
-      </mesh>
-      <mesh position={[0, 1.32, -0.39]}>
-        <boxGeometry args={[1.76, 0.96, 0.02]} />
-        <meshStandardMaterial color="#1f443e" roughness={0.9} />
-      </mesh>
-      {/* Chalk line diagram accents */}
-      {[-0.48, -0.12, 0.22].map((x, idx) => (
-        <mesh key={idx} position={[x, 1.35 + (idx === 1 ? 0.12 : -0.05), -0.37]}>
-          <boxGeometry args={[0.28, 0.22, 0.015]} />
-          <meshStandardMaterial
-            color="#e2e8f0"
-            emissive="#99f6e4"
-            emissiveIntensity={0.28}
-          />
+      {/* Interactive Sage Chalkboard (click jumps straight to simulators!) */}
+      <group
+        onClick={(e) => {
+          e.stopPropagation();
+          onOpenSimulators();
+        }}
+      >
+        <mesh position={[0, 1.32, -0.45]} castShadow>
+          <boxGeometry args={[1.95, 1.15, 0.1]} />
+          <meshStandardMaterial color="#8c6239" roughness={0.68} />
         </mesh>
-      ))}
+        <mesh position={[0, 1.32, -0.39]}>
+          <boxGeometry args={[1.76, 0.96, 0.02]} />
+          <meshStandardMaterial color="#1f443e" roughness={0.9} />
+        </mesh>
+        {[-0.48, -0.12, 0.22].map((x, idx) => (
+          <mesh key={idx} position={[x, 1.35 + (idx === 1 ? 0.12 : -0.05), -0.37]}>
+            <boxGeometry args={[0.28, 0.22, 0.015]} />
+            <meshStandardMaterial
+              color="#e2e8f0"
+              emissive="#5eead4"
+              emissiveIntensity={0.42}
+            />
+          </mesh>
+        ))}
+      </group>
       {/* Board stand legs */}
       <mesh position={[-0.78, 0.62, -0.45]} castShadow>
         <boxGeometry args={[0.1, 1.24, 0.1]} />
@@ -72,18 +87,22 @@ function TeachingProp() {
   );
 }
 
-// Animated 3D BIDNet CNN Layers (signature Research Lab moment)
-function ResearchBidnetProp() {
+// Interactive 3D BIDNet CNN Layers
+function ResearchBidnetProp({
+  overlayRef,
+  onSelectStation,
+}: {
+  overlayRef: RefObject<HTMLDivElement | null>;
+  onSelectStation: () => void;
+}) {
   const pulseRef = useRef<THREE.Mesh>(null);
   const layersRef = useRef<THREE.Group>(null);
+  const [hoveredLayer, setHoveredLayer] = useState<number | null>(null);
+  const activeBidnetLayer = usePortfolioStore((s) => s.activeBidnetLayer);
+  const setActiveBidnetLayer = usePortfolioStore((s) => s.setActiveBidnetLayer);
+  const activeStation = usePortfolioStore((s) => s.activeStation);
 
-  const layers = [
-    { x: -0.78, h: 1.05, w: 0.72, color: "#93c5fd" },
-    { x: -0.39, h: 0.92, w: 0.64, color: "#818cf8" },
-    { x: 0.0, h: 0.8, w: 0.56, color: "#6366f1" },
-    { x: 0.39, h: 0.62, w: 0.44, color: "#a78bfa" },
-    { x: 0.76, h: 0.44, w: 0.32, color: "#34d399" },
-  ];
+  const inspectedIdx = hoveredLayer ?? (activeStation === "research" ? activeBidnetLayer : null);
 
   useFrame((state) => {
     const t = state.clock.elapsedTime;
@@ -93,18 +112,16 @@ function ResearchBidnetProp() {
       pulseRef.current.position.y = 1.48 + Math.sin(u * Math.PI) * 0.12;
     }
     if (layersRef.current) {
-      layersRef.current.position.y = Math.sin(t * 1.4) * 0.05;
+      layersRef.current.position.y = Math.sin(t * 1.4) * 0.04;
     }
   });
 
   return (
     <group>
-      {/* Sleek dark observatory plinth */}
       <mesh position={[0, 0.42, 0]} castShadow receiveShadow>
         <boxGeometry args={[2.1, 0.84, 1.15]} />
         <meshStandardMaterial color="#1f2937" roughness={0.45} metalness={0.3} />
       </mesh>
-      {/* Paper stack */}
       <mesh position={[-0.55, 0.89, 0.32]} rotation={[0, 0.15, 0]} castShadow>
         <boxGeometry args={[0.42, 0.09, 0.55]} />
         <meshStandardMaterial color="#f1f5f9" roughness={0.85} />
@@ -113,37 +130,76 @@ function ResearchBidnetProp() {
         <boxGeometry args={[0.4, 0.07, 0.52]} />
         <meshStandardMaterial color="#e0e7ff" roughness={0.8} />
       </mesh>
-      {/* Animated BIDNet Feature-Map Layers */}
       <group ref={layersRef}>
-        {layers.map((layer, idx) => (
-          <mesh key={idx} position={[layer.x, 1.48, -0.05]} castShadow>
-            <boxGeometry args={[0.09, layer.h, layer.w]} />
-            <meshStandardMaterial
-              color={layer.color}
-              emissive={layer.color}
-              emissiveIntensity={0.45}
-              transparent
-              opacity={0.84}
-              roughness={0.2}
-              metalness={0.25}
-            />
-          </mesh>
-        ))}
-        {/* Connection rail */}
+        {BIDNET_LAYERS.map((layer, idx) => {
+          const isHot = inspectedIdx === idx;
+          return (
+            <mesh
+              key={layer.name}
+              position={[layer.x, isHot ? 1.58 : 1.48, -0.05]}
+              castShadow
+              onPointerOver={(e) => {
+                e.stopPropagation();
+                setHoveredLayer(idx);
+                document.body.style.cursor = "pointer";
+              }}
+              onPointerOut={(e) => {
+                e.stopPropagation();
+                setHoveredLayer(null);
+                document.body.style.cursor = "auto";
+              }}
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveBidnetLayer(idx);
+                onSelectStation();
+              }}
+            >
+              <boxGeometry args={[isHot ? 0.12 : 0.09, layer.h, layer.w]} />
+              <meshStandardMaterial
+                color={layer.color}
+                emissive={layer.color}
+                emissiveIntensity={isHot ? 1.45 : 0.52}
+                transparent
+                opacity={isHot ? 0.96 : 0.82}
+                roughness={0.18}
+                metalness={0.25}
+                toneMapped={!isHot}
+              />
+            </mesh>
+          );
+        })}
         <mesh position={[0, 1.48, -0.05]}>
           <boxGeometry args={[1.62, 0.035, 0.035]} />
-          <meshStandardMaterial color="#c7d2fe" emissive="#818cf8" emissiveIntensity={0.6} />
+          <meshStandardMaterial color="#c7d2fe" emissive="#818cf8" emissiveIntensity={0.65} />
         </mesh>
-        {/* Signal pulse traveling through CNN layers */}
         <mesh ref={pulseRef} position={[-0.92, 1.48, -0.05]}>
-          <sphereGeometry args={[0.09, 16, 16]} />
+          <sphereGeometry args={[0.095, 16, 16]} />
           <meshStandardMaterial
-            color="#38bdf8"
+            color="#7dd3fc"
             emissive="#38bdf8"
-            emissiveIntensity={2.0}
+            emissiveIntensity={2.2}
+            toneMapped={false}
           />
         </mesh>
       </group>
+
+      {inspectedIdx !== null && BIDNET_LAYERS[inspectedIdx] && (
+        <Html
+          portal={overlayRef as RefObject<HTMLElement>}
+          position={[BIDNET_LAYERS[inspectedIdx].x, 2.75, 0]}
+          center
+          zIndexRange={[15, 0]}
+        >
+          <div className="pointer-events-none whitespace-nowrap rounded-lg border border-indigo-400/50 bg-slate-950/92 px-2.5 py-1.5 text-center shadow-lg backdrop-blur-md">
+            <div className="text-[11px] font-semibold text-indigo-200">
+              {BIDNET_LAYERS[inspectedIdx].name}
+            </div>
+            <div className="text-[10px] text-slate-300">
+              {BIDNET_LAYERS[inspectedIdx].spec}
+            </div>
+          </div>
+        </Html>
+      )}
     </group>
   );
 }
@@ -151,7 +207,6 @@ function ResearchBidnetProp() {
 function FdeProp() {
   return (
     <group>
-      {/* Brushed workstation */}
       <mesh position={[0, 0.48, 0]} castShadow receiveShadow>
         <boxGeometry args={[2.0, 0.1, 1.05]} />
         <meshStandardMaterial color="#334155" roughness={0.45} metalness={0.4} />
@@ -164,7 +219,6 @@ function FdeProp() {
         <boxGeometry args={[0.12, 0.48, 0.85]} />
         <meshStandardMaterial color="#64748b" roughness={0.4} metalness={0.5} />
       </mesh>
-      {/* Dual angled monitors */}
       <group position={[-0.4, 1.05, -0.18]} rotation={[0, 0.2, 0]}>
         <mesh castShadow>
           <boxGeometry args={[0.92, 0.62, 0.05]} />
@@ -172,7 +226,7 @@ function FdeProp() {
         </mesh>
         <mesh position={[0, 0, 0.03]}>
           <boxGeometry args={[0.82, 0.52, 0.015]} />
-          <meshStandardMaterial color="#0ea5e9" emissive="#0284c7" emissiveIntensity={0.65} />
+          <meshStandardMaterial color="#0ea5e9" emissive="#0284c7" emissiveIntensity={1.1} toneMapped={false} />
         </mesh>
       </group>
       <group position={[0.5, 1.02, -0.14]} rotation={[0, -0.25, 0]}>
@@ -182,10 +236,9 @@ function FdeProp() {
         </mesh>
         <mesh position={[0, 0, 0.03]}>
           <boxGeometry args={[0.68, 0.46, 0.015]} />
-          <meshStandardMaterial color="#22d3ee" emissive="#0891b2" emissiveIntensity={0.65} />
+          <meshStandardMaterial color="#22d3ee" emissive="#0891b2" emissiveIntensity={1.05} toneMapped={false} />
         </mesh>
       </group>
-      {/* Modular workflow blocks */}
       <mesh position={[-0.55, 0.63, 0.28]} castShadow>
         <boxGeometry args={[0.24, 0.2, 0.24]} />
         <meshStandardMaterial color="#0891b2" roughness={0.35} />
@@ -216,7 +269,6 @@ function FoundryProp() {
 
   return (
     <group>
-      {/* Hexagonal lab forge pedestal */}
       <mesh position={[0, 0.42, 0]} castShadow receiveShadow>
         <cylinderGeometry args={[0.92, 1.05, 0.84, 6]} />
         <meshStandardMaterial color="#27272a" roughness={0.5} metalness={0.45} />
@@ -226,34 +278,33 @@ function FoundryProp() {
         <meshStandardMaterial
           color="#f59e0b"
           emissive="#d97706"
-          emissiveIntensity={0.95}
+          emissiveIntensity={1.25}
           roughness={0.25}
+          toneMapped={false}
         />
       </mesh>
-      {/* Rotating prototype icosahedron */}
       <mesh ref={coreRef} position={[0, 1.48, 0]} castShadow>
         <icosahedronGeometry args={[0.38, 0]} />
         <meshStandardMaterial
-          color="#fbbf24"
+          color="#fde68a"
           emissive="#f59e0b"
-          emissiveIntensity={0.85}
-          roughness={0.2}
-          metalness={0.6}
+          emissiveIntensity={1.55}
+          roughness={0.18}
+          metalness={0.5}
+          toneMapped={false}
         />
       </mesh>
-      {/* Orbit ring */}
       <mesh ref={ringRef} position={[0, 1.48, 0]} rotation={[Math.PI / 2.2, 0.2, 0]}>
         <torusGeometry args={[0.62, 0.032, 10, 36]} />
-        <meshStandardMaterial color="#fde68a" emissive="#f59e0b" emissiveIntensity={0.65} metalness={0.7} />
+        <meshStandardMaterial color="#fde68a" emissive="#f59e0b" emissiveIntensity={0.85} metalness={0.7} />
       </mesh>
-      {/* Side experiment canisters */}
       <mesh position={[-0.78, 0.3, 0.5]} castShadow>
         <cylinderGeometry args={[0.14, 0.14, 0.6, 14]} />
-        <meshStandardMaterial color="#0f766e" emissive="#14b8a6" emissiveIntensity={0.4} roughness={0.2} />
+        <meshStandardMaterial color="#0f766e" emissive="#14b8a6" emissiveIntensity={0.65} roughness={0.2} />
       </mesh>
       <mesh position={[0.78, 0.25, 0.45]} castShadow>
         <cylinderGeometry args={[0.14, 0.14, 0.5, 14]} />
-        <meshStandardMaterial color="#7c3aed" emissive="#a78bfa" emissiveIntensity={0.35} roughness={0.2} />
+        <meshStandardMaterial color="#7c3aed" emissive="#a78bfa" emissiveIntensity={0.6} roughness={0.2} />
       </mesh>
     </group>
   );
@@ -262,65 +313,60 @@ function FoundryProp() {
 function DeploymentsProp() {
   const pulse1 = useRef<THREE.Mesh>(null);
   const pulse2 = useRef<THREE.Mesh>(null);
+  const liveStatus = usePortfolioStore((s) => s.liveStatus);
 
   useFrame((state) => {
     const t = state.clock.elapsedTime;
-    if (pulse1.current) {
-      pulse1.current.position.y = 0.3 + ((t * 0.9) % 1.4);
-    }
-    if (pulse2.current) {
-      pulse2.current.position.y = 0.3 + (((t + 0.5) * 0.9) % 1.4);
-    }
+    if (pulse1.current) pulse1.current.position.y = 0.3 + ((t * 0.9) % 1.4);
+    if (pulse2.current) pulse2.current.position.y = 0.3 + (((t + 0.5) * 0.9) % 1.4);
   });
 
   return (
     <group>
-      {/* Dual matte server racks */}
       {[-0.46, 0.46].map((rx, rIdx) => (
         <group key={rIdx} position={[rx, 0, 0]}>
           <mesh position={[0, 1.0, 0]} castShadow receiveShadow>
             <boxGeometry args={[0.74, 2.0, 0.86]} />
             <meshStandardMaterial color="#1e293b" roughness={0.42} metalness={0.55} />
           </mesh>
-          {/* Server blade LEDs */}
-          {[0.38, 0.68, 0.98, 1.28, 1.58].map((ly, i) => (
-            <group key={i}>
-              <mesh position={[0, ly, 0.44]}>
-                <boxGeometry args={[0.56, 0.14, 0.02]} />
-                <meshStandardMaterial color="#0f172a" roughness={0.35} metalness={0.6} />
-              </mesh>
-              <mesh position={[-0.2, ly, 0.46]}>
-                <boxGeometry args={[0.08, 0.04, 0.02]} />
-                <meshStandardMaterial
-                  color="#10b981"
-                  emissive="#10b981"
-                  emissiveIntensity={i === 2 && rIdx === 1 ? 0.5 : 1.7}
-                />
-              </mesh>
-              <mesh position={[0.16, ly, 0.46]}>
-                <boxGeometry args={[0.16, 0.03, 0.02]} />
-                <meshStandardMaterial
-                  color="#38bdf8"
-                  emissive="#0ea5e9"
-                  emissiveIntensity={1.1}
-                />
-              </mesh>
-            </group>
-          ))}
+          {[0.38, 0.68, 0.98, 1.28, 1.58].map((ly, i) => {
+            const svc = liveStatus?.services[i];
+            const ledColor = !svc ? "#f59e0b" : svc.ok ? "#10b981" : "#f59e0b";
+            return (
+              <group key={i}>
+                <mesh position={[0, ly, 0.44]}>
+                  <boxGeometry args={[0.56, 0.14, 0.02]} />
+                  <meshStandardMaterial color="#0f172a" roughness={0.35} metalness={0.6} />
+                </mesh>
+                <mesh position={[-0.2, ly, 0.46]}>
+                  <boxGeometry args={[0.09, 0.045, 0.02]} />
+                  <meshStandardMaterial
+                    color={ledColor}
+                    emissive={ledColor}
+                    emissiveIntensity={1.9}
+                    toneMapped={false}
+                  />
+                </mesh>
+                <mesh position={[0.16, ly, 0.46]}>
+                  <boxGeometry args={[0.16, 0.03, 0.02]} />
+                  <meshStandardMaterial color="#38bdf8" emissive="#0ea5e9" emissiveIntensity={1.2} />
+                </mesh>
+              </group>
+            );
+          })}
         </group>
       ))}
-      {/* Data conduit pipes + traveling pulses */}
       <mesh position={[0, 1.0, 0]}>
         <cylinderGeometry args={[0.045, 0.045, 1.85, 12]} />
-        <meshStandardMaterial color="#065f46" emissive="#10b981" emissiveIntensity={0.4} />
+        <meshStandardMaterial color="#065f46" emissive="#10b981" emissiveIntensity={0.5} />
       </mesh>
       <mesh ref={pulse1} position={[0, 0.6, 0.06]}>
-        <sphereGeometry args={[0.075, 12, 12]} />
-        <meshStandardMaterial color="#34d399" emissive="#10b981" emissiveIntensity={2.0} />
+        <sphereGeometry args={[0.078, 12, 12]} />
+        <meshStandardMaterial color="#6ee7b7" emissive="#10b981" emissiveIntensity={2.2} toneMapped={false} />
       </mesh>
       <mesh ref={pulse2} position={[0, 1.3, -0.06]}>
-        <sphereGeometry args={[0.07, 12, 12]} />
-        <meshStandardMaterial color="#38bdf8" emissive="#0ea5e9" emissiveIntensity={1.8} />
+        <sphereGeometry args={[0.072, 12, 12]} />
+        <meshStandardMaterial color="#7dd3fc" emissive="#0ea5e9" emissiveIntensity={2.0} toneMapped={false} />
       </mesh>
     </group>
   );
@@ -336,12 +382,10 @@ function CredentialsProp() {
   });
   return (
     <group>
-      {/* Stepped alabaster atrium base */}
       <mesh position={[0, 0.14, 0]} receiveShadow castShadow>
         <boxGeometry args={[2.1, 0.28, 1.3]} />
         <meshStandardMaterial color="#e2e8f0" roughness={0.6} />
       </mesh>
-      {/* Three academic degree monoliths */}
       {[
         { x: -0.62, h: 0.72, color: "#cbd5e1" },
         { x: 0, h: 1.08, color: "#f8fafc" },
@@ -352,15 +396,14 @@ function CredentialsProp() {
           <meshStandardMaterial color={m.color} roughness={0.48} metalness={0.08} />
         </mesh>
       ))}
-      {/* Floating brass certification shield */}
       <mesh ref={shieldRef} position={[0, 1.65, -0.08]} castShadow>
         <cylinderGeometry args={[0.28, 0.28, 0.08, 6]} />
         <meshStandardMaterial
-          color="#f59e0b"
+          color="#fbbf24"
           emissive="#b45309"
-          emissiveIntensity={0.45}
-          roughness={0.25}
-          metalness={0.82}
+          emissiveIntensity={0.85}
+          roughness={0.22}
+          metalness={0.84}
         />
       </mesh>
     </group>
@@ -385,11 +428,12 @@ function ContactProp() {
       <mesh ref={beaconRef} position={[0, 1.48, 0]} castShadow>
         <octahedronGeometry args={[0.3, 0]} />
         <meshStandardMaterial
-          color="#3b82f6"
+          color="#60a5fa"
           emissive="#2563eb"
-          emissiveIntensity={0.95}
+          emissiveIntensity={1.6}
           roughness={0.2}
-          metalness={0.5}
+          metalness={0.45}
+          toneMapped={false}
         />
       </mesh>
     </group>
@@ -407,11 +451,17 @@ function StationNode({
   const activeStation = usePortfolioStore((s) => s.activeStation);
   const hoveredStation = usePortfolioStore((s) => s.hoveredStation);
   const heroDismissed = usePortfolioStore((s) => s.heroDismissed);
+  const soundEnabled = usePortfolioStore((s) => s.soundEnabled);
+  const liveStatus = usePortfolioStore((s) => s.liveStatus);
   const goToStation = usePortfolioStore((s) => s.goToStation);
   const setHoveredStation = usePortfolioStore((s) => s.setHoveredStation);
 
   const isActive = activeStation === station.id;
   const isHovered = hoveredStation === station.id;
+
+  const onlineCount = liveStatus
+    ? `${liveStatus.services.filter((s) => s.ok).length}/${liveStatus.services.length}`
+    : null;
 
   useFrame((_, delta) => {
     if (!groupRef.current) return;
@@ -422,12 +472,22 @@ function StationNode({
     );
   });
 
+  const handleSelect = (anchor: string | null = null) => {
+    if (soundEnabled) playClick();
+    goToStation(station.id, true, anchor);
+  };
+
   const renderProp = () => {
     switch (station.id) {
       case "teaching":
-        return <TeachingProp />;
+        return <TeachingProp onOpenSimulators={() => handleSelect("simulators")} />;
       case "research":
-        return <ResearchBidnetProp />;
+        return (
+          <ResearchBidnetProp
+            overlayRef={overlayRef}
+            onSelectStation={() => handleSelect("papers")}
+          />
+        );
       case "fde":
         return <FdeProp />;
       case "foundry":
@@ -449,7 +509,7 @@ function StationNode({
       ref={groupRef}
       onClick={(e) => {
         e.stopPropagation();
-        goToStation(station.id, true);
+        handleSelect(null);
       }}
       onPointerOver={(e) => {
         e.stopPropagation();
@@ -461,13 +521,12 @@ function StationNode({
         document.body.style.cursor = "auto";
       }}
     >
-      {/* Subtle circular station pad */}
       <mesh position={[0, 0.025, 0]} receiveShadow>
         <cylinderGeometry args={[1.38, 1.46, 0.05, 32]} />
         <meshStandardMaterial
           color={isActive ? station.accentColor : "#d8e0eb"}
           emissive={station.accentColor}
-          emissiveIntensity={isActive ? 0.35 : isHovered ? 0.2 : 0.04}
+          emissiveIntensity={isActive ? 0.45 : isHovered ? 0.25 : 0.05}
           roughness={0.62}
           metalness={0.12}
         />
@@ -475,29 +534,35 @@ function StationNode({
 
       {renderProp()}
 
-      {/* Always-legible section label floating above each object */}
       {heroDismissed && (
         <Html
           portal={overlayRef as RefObject<HTMLElement>}
-          position={[0, station.id === "deployments" ? 2.55 : 2.32, 0]}
+          position={[0, station.id === "deployments" ? 2.58 : 2.34, 0]}
           center
           zIndexRange={[10, 0]}
         >
           <button
             type="button"
-            onClick={() => goToStation(station.id, true)}
-            className={`pointer-events-auto whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-medium tracking-tight shadow-sm backdrop-blur-md transition-all border ${
+            onClick={() => handleSelect(null)}
+            className={`pointer-events-auto inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] font-medium tracking-tight shadow-sm backdrop-blur-md transition-all ${
               isActive
-                ? "text-white border-transparent scale-105"
-                : "bg-white/90 text-slate-800 border-slate-900/12 hover:bg-white"
+                ? "scale-105 border-transparent text-white"
+                : "border-slate-900/12 bg-white/90 text-slate-800 hover:bg-white"
             }`}
-            style={
-              isActive
-                ? { backgroundColor: station.accentColor }
-                : undefined
-            }
+            style={isActive ? { backgroundColor: station.accentColor } : undefined}
           >
-            {station.shortLabel}
+            <span>{station.shortLabel}</span>
+            {station.id === "deployments" && onlineCount && (
+              <span
+                className={`rounded-full px-1.5 py-0.5 font-mono text-[9px] font-semibold ${
+                  isActive
+                    ? "bg-white/25 text-white"
+                    : "bg-emerald-100 text-emerald-800"
+                }`}
+              >
+                {onlineCount}
+              </span>
+            )}
           </button>
         </Html>
       )}

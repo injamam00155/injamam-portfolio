@@ -9,8 +9,10 @@
   "stack": ["Next.js", "Node.js", "PostgreSQL", "bKash API", "Automated PDF/ID"],
   "status": "live",
   "impact": "Replaced manual receipt checking and hand-made badges with an automated registration-to-check-in pipeline.",
-  "links": [],
-  "images": [],
+  "links": [
+    { "label": "Live Platform", "url": "https://1984.injamam.dev/" }
+  ],
+  "images": ["/images/projects/event-registration-platform.jpg"],
   "permissionToPublish": "Client-approved case study summary.",
   "isGroupProject": false
 }

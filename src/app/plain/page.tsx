@@ -125,15 +125,24 @@ export default function PlainPortfolioPage() {
           <h2 className="font-display text-2xl font-semibold text-slate-900">
             About
           </h2>
-          <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-5">
-            {data.site.about.map((para, i) => (
-              <p
-                key={i}
-                className="max-w-prose text-sm leading-relaxed text-slate-700"
-              >
-                {para}
-              </p>
-            ))}
+          <div className="flex flex-col gap-5 rounded-xl border border-slate-200 bg-white p-5 sm:flex-row sm:items-start">
+            {data.site.portrait && (
+              <img
+                src={data.site.portrait}
+                alt={data.site.name}
+                className="h-32 w-32 shrink-0 rounded-2xl border border-slate-200 object-cover shadow-sm"
+              />
+            )}
+            <div className="space-y-3">
+              {data.site.about.map((para, i) => (
+                <p
+                  key={i}
+                  className="max-w-prose text-sm leading-relaxed text-slate-700"
+                >
+                  {para}
+                </p>
+              ))}
+            </div>
           </div>
         </section>
 

@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
-import { ArrowDown, ShieldCheck } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Activity, ArrowDown, RefreshCw, ShieldCheck } from "lucide-react";
 import type { InfrastructureContent } from "@/types/portfolio";
+import { usePortfolioStore, type FleetStatusPayload } from "@/store/usePortfolioStore";
 
 export function InfrastructureSection({
   data,
@@ -12,6 +13,32 @@ export function InfrastructureSection({
   dark?: boolean;
 }) {
   const [selectedStepId, setSelectedStepId] = useState(data.requestFlow[0]?.id ?? "");
+  const [refreshing, setRefreshing] = useState(false);
+  const liveStatus = usePortfolioStore((s) => s.liveStatus);
+  const setLiveStatus = usePortfolioStore((s) => s.setLiveStatus);
+
+  const loadStatus = async () => {
+    setRefreshing(true);
+    try {
+      const res = await fetch("/api/status");
+      if (res.ok) {
+        const json = (await res.json()) as FleetStatusPayload;
+        if (Array.isArray(json.services)) setLiveStatus(json);
+      }
+    } catch {
+      // Ignore network hiccup cleanly
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!liveStatus) {
+      loadStatus();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const activeStep =
     data.requestFlow.find((s) => s.id === selectedStepId) ?? data.requestFlow[0];
 
@@ -20,6 +47,10 @@ export function InfrastructureSection({
   const cardCls = dark
     ? "rounded-xl border border-slate-700/70 bg-slate-900/75 p-4 text-slate-100"
     : "rounded-xl border border-slate-200 bg-white/95 p-4 text-slate-900";
+
+  const onlineCount = liveStatus
+    ? liveStatus.services.filter((s) => s.ok).length
+    : 0;
 
   return (
     <div className="space-y-5">
@@ -30,6 +61,72 @@ export function InfrastructureSection({
         <p className={`mt-1.5 max-w-prose text-sm leading-relaxed ${mutedCls}`}>
           {data.summary}
         </p>
+      </div>
+
+      {/* Live Public Fleet Status */}
+      <div id="status" className={cardCls}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Activity className="h-4 w-4 text-emerald-400" />
+            <h3 className={`font-display text-sm font-semibold ${headingCls}`}>
+              Live public service status
+            </h3>
+            {liveStatus && (
+              <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-400">
+                {onlineCount}/{liveStatus.services.length} online
+              </span>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={loadStatus}
+            disabled={refreshing}
+            className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium transition ${
+              dark
+                ? "border-slate-700 text-slate-200 hover:bg-slate-800"
+                : "border-slate-200 text-slate-700 hover:bg-slate-50"
+            }`}
+          >
+            <RefreshCw className={`h-3 w-3 ${refreshing ? "animate-spin" : ""}`} />
+            Check
+          </button>
+        </div>
+
+        <div className="mt-3 space-y-1.5">
+          {!liveStatus ? (
+            <div className={`text-xs ${mutedCls}`}>
+              Checking public HTTPS endpoints...
+            </div>
+          ) : (
+            liveStatus.services.map((svc) => (
+              <div
+                key={svc.id}
+                className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs ${
+                  dark ? "bg-slate-800/70" : "bg-slate-50"
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`h-2 w-2 rounded-full ${
+                      svc.ok ? "bg-emerald-400" : "bg-amber-400"
+                    }`}
+                  />
+                  <div>
+                    <div className={`font-medium ${headingCls}`}>{svc.name}</div>
+                    <div className={`font-mono text-[10px] ${mutedCls}`}>
+                      {svc.host}
+                    </div>
+                  </div>
+                </div>
+                <div className="text-right font-mono text-[11px]">
+                  <span className={svc.ok ? "text-emerald-400" : "text-amber-400"}>
+                    {svc.ok ? `${svc.latencyMs} ms` : "degraded"}
+                  </span>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
       </div>
 
       {/* Interactive Request Flow Diagram */}

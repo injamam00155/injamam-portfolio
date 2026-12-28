@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ComponentRef } from "react";
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
+import { OrbitControls } from "@react-three/drei";
 import { STATION_MAP } from "@/lib/stations";
 import { usePortfolioStore } from "@/store/usePortfolioStore";
 
@@ -12,10 +13,11 @@ interface SceneRigProps {
 
 export function SceneRig({ avatarPosRef }: SceneRigProps) {
   const { camera, scene } = useThree();
+  const controlsRef = useRef<ComponentRef<typeof OrbitControls>>(null);
   const dirLightRef = useRef<THREE.DirectionalLight>(null);
   const ambientRef = useRef<THREE.AmbientLight>(null);
 
-  const lookTargetRef = useRef(new THREE.Vector3(0, 0.6, 0));
+  const autoFrameRef = useRef(true);
   const desiredCamPosRef = useRef(new THREE.Vector3(0.4, 10.6, 15.2));
   const desiredLookRef = useRef(new THREE.Vector3(0, 0.6, 0));
   const bgColorRef = useRef(new THREE.Color("#EAF0F6"));
@@ -26,6 +28,7 @@ export function SceneRig({ avatarPosRef }: SceneRigProps) {
   const activeStation = usePortfolioStore((s) => s.activeStation);
   const drawerOpen = usePortfolioStore((s) => s.drawerOpen);
   const exploreMode = usePortfolioStore((s) => s.exploreMode);
+  const cameraVersion = usePortfolioStore((s) => s.cameraVersion);
 
   useEffect(() => {
     const st = STATION_MAP[activeStation];
@@ -33,29 +36,44 @@ export function SceneRig({ avatarPosRef }: SceneRigProps) {
     fogColorRef.current.set(st.fogColor);
     lightColorRef.current.set(st.lightColor);
     ambientColorRef.current.set(st.ambientColor);
-  }, [activeStation]);
+    autoFrameRef.current = true;
+  }, [activeStation, drawerOpen, cameraVersion]);
 
   useFrame((_, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05);
     const lerpSpeed = Math.min(1, delta * 3.8);
     const st = STATION_MAP[activeStation];
+    const controls = controlsRef.current;
 
     if (exploreMode) {
       const p = avatarPosRef.current;
-      desiredCamPosRef.current.set(p.x, 6.2, p.z + 8.6);
+      desiredCamPosRef.current.set(p.x, 6.2, p.z + 8.8);
       desiredLookRef.current.set(p.x, 0.9, p.z);
-    } else {
+      camera.position.lerp(desiredCamPosRef.current, lerpSpeed);
+      if (controls) {
+        controls.target.lerp(desiredLookRef.current, lerpSpeed);
+        controls.update();
+      }
+    } else if (autoFrameRef.current) {
       const [cx, cy, cz] = st.cameraPos;
       const [tx, ty, tz] = st.cameraTarget;
-      // Shift look target slightly right when right-hand drawer is open so the station stays visible on the left
       const drawerOffsetX = drawerOpen ? 1.5 : 0;
       desiredCamPosRef.current.set(cx + drawerOffsetX * 0.6, cy, cz);
       desiredLookRef.current.set(tx + drawerOffsetX, ty, tz);
-    }
 
-    camera.position.lerp(desiredCamPosRef.current, lerpSpeed);
-    lookTargetRef.current.lerp(desiredLookRef.current, lerpSpeed);
-    camera.lookAt(lookTargetRef.current);
+      camera.position.lerp(desiredCamPosRef.current, lerpSpeed);
+      if (controls) {
+        controls.target.lerp(desiredLookRef.current, lerpSpeed);
+        controls.update();
+      }
+
+      if (
+        camera.position.distanceTo(desiredCamPosRef.current) < 0.08 &&
+        (!controls || controls.target.distanceTo(desiredLookRef.current) < 0.08)
+      ) {
+        autoFrameRef.current = false;
+      }
+    }
 
     if (scene.background instanceof THREE.Color) {
       scene.background.lerp(bgColorRef.current, Math.min(1, delta * 2.4));
@@ -84,7 +102,7 @@ export function SceneRig({ avatarPosRef }: SceneRigProps) {
   return (
     <>
       <color attach="background" args={["#EAF0F6"]} />
-      <fog attach="fog" args={["#EAF0F6", 20, 48]} />
+      <fog attach="fog" args={["#EAF0F6", 20, 52]} />
       <ambientLight ref={ambientRef} color="#DCE7F5" intensity={0.72} />
       <directionalLight
         ref={dirLightRef}
@@ -103,6 +121,22 @@ export function SceneRig({ avatarPosRef }: SceneRigProps) {
         shadow-normalBias={0.03}
       />
       <directionalLight position={[-8, 6, -6]} color="#bfdbfe" intensity={0.65} />
+
+      <OrbitControls
+        ref={controlsRef}
+        makeDefault
+        enableDamping
+        dampingFactor={0.07}
+        enablePan={false}
+        minDistance={4.8}
+        maxDistance={23}
+        minPolarAngle={0.28}
+        maxPolarAngle={Math.PI / 2.22}
+        target={[0, 0.6, 0]}
+        onStart={() => {
+          autoFrameRef.current = false;
+        }}
+      />
     </>
   );
 }

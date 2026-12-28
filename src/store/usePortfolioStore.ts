@@ -1,6 +1,20 @@
 import { create } from "zustand";
 import type { StationId } from "@/types/portfolio";
 
+export interface LiveServiceStatus {
+  id: string;
+  name: string;
+  host: string;
+  ok: boolean;
+  statusCode: number;
+  latencyMs: number;
+}
+
+export interface FleetStatusPayload {
+  checkedAt: string;
+  services: LiveServiceStatus[];
+}
+
 interface PortfolioState {
   activeStation: StationId;
   drawerOpen: boolean;
@@ -9,7 +23,13 @@ interface PortfolioState {
   aiGuideOpen: boolean;
   hoveredStation: StationId | null;
   credentialsSubTab: "about" | "experience" | "credentials";
-  goToStation: (id: StationId, openDrawer?: boolean) => void;
+  soundEnabled: boolean;
+  cameraVersion: number;
+  activeBidnetLayer: number | null;
+  drawerAnchor: string | null;
+  liveStatus: FleetStatusPayload | null;
+  walkTarget: [number, number] | null;
+  goToStation: (id: StationId, openDrawer?: boolean, anchor?: string | null) => void;
   openDrawer: (id?: StationId) => void;
   closeDrawer: () => void;
   dismissHero: () => void;
@@ -19,6 +39,12 @@ interface PortfolioState {
   setAiGuideOpen: (open: boolean) => void;
   setHoveredStation: (id: StationId | null) => void;
   setCredentialsSubTab: (tab: "about" | "experience" | "credentials") => void;
+  toggleSound: () => void;
+  resetCameraView: () => void;
+  setActiveBidnetLayer: (idx: number | null) => void;
+  setDrawerAnchor: (anchor: string | null) => void;
+  setLiveStatus: (payload: FleetStatusPayload) => void;
+  setWalkTarget: (pos: [number, number] | null) => void;
 }
 
 export const usePortfolioStore = create<PortfolioState>((set) => ({
@@ -29,28 +55,38 @@ export const usePortfolioStore = create<PortfolioState>((set) => ({
   aiGuideOpen: false,
   hoveredStation: null,
   credentialsSubTab: "credentials",
-  goToStation: (id, openDrawer = true) =>
-    set({
+  soundEnabled: false,
+  cameraVersion: 0,
+  activeBidnetLayer: null,
+  drawerAnchor: null,
+  liveStatus: null,
+  walkTarget: null,
+  goToStation: (id, openDrawer = true, anchor = null) =>
+    set((state) => ({
       activeStation: id,
       heroDismissed: true,
       drawerOpen: id === "hub" ? false : openDrawer,
       exploreMode: false,
-    }),
+      cameraVersion: state.cameraVersion + 1,
+      drawerAnchor: anchor,
+      walkTarget: null,
+    })),
   openDrawer: (id) =>
     set((state) => ({
       activeStation: id ?? state.activeStation,
       heroDismissed: true,
       drawerOpen: (id ?? state.activeStation) !== "hub",
     })),
-  closeDrawer: () => set({ drawerOpen: false }),
+  closeDrawer: () => set({ drawerOpen: false, drawerAnchor: null }),
   dismissHero: () => set({ heroDismissed: true }),
   showHero: () =>
-    set({
+    set((state) => ({
       heroDismissed: false,
       drawerOpen: false,
       activeStation: "hub",
       exploreMode: false,
-    }),
+      cameraVersion: state.cameraVersion + 1,
+    })),
   toggleExploreMode: () =>
     set((state) => ({
       exploreMode: !state.exploreMode,
@@ -65,4 +101,10 @@ export const usePortfolioStore = create<PortfolioState>((set) => ({
   setAiGuideOpen: (open) => set({ aiGuideOpen: open }),
   setHoveredStation: (id) => set({ hoveredStation: id }),
   setCredentialsSubTab: (tab) => set({ credentialsSubTab: tab }),
+  toggleSound: () => set((state) => ({ soundEnabled: !state.soundEnabled })),
+  resetCameraView: () => set((state) => ({ cameraVersion: state.cameraVersion + 1 })),
+  setActiveBidnetLayer: (idx) => set({ activeBidnetLayer: idx }),
+  setDrawerAnchor: (anchor) => set({ drawerAnchor: anchor }),
+  setLiveStatus: (payload) => set({ liveStatus: payload }),
+  setWalkTarget: (pos) => set({ walkTarget: pos }),
 }));

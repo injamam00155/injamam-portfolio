@@ -58,15 +58,26 @@ export function CredentialsSection({
           <h2 className="font-display text-2xl font-semibold text-slate-900">
             About
           </h2>
-          <div className="rounded-xl border border-slate-200 bg-white/95 p-4 space-y-3">
-            {site.about.map((para, i) => (
-              <p
-                key={i}
-                className="max-w-prose text-sm leading-relaxed text-slate-700"
-              >
-                {para}
-              </p>
-            ))}
+          <div className="rounded-xl border border-slate-200 bg-white/95 p-4">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+              {site.portrait && (
+                <img
+                  src={site.portrait}
+                  alt={site.name}
+                  className="h-28 w-28 shrink-0 rounded-2xl border border-slate-200 object-cover shadow-sm"
+                />
+              )}
+              <div className="space-y-3">
+                {site.about.map((para, i) => (
+                  <p
+                    key={i}
+                    className="max-w-prose text-sm leading-relaxed text-slate-700"
+                  >
+                    {para}
+                  </p>
+                ))}
+              </div>
+            </div>
           </div>
         </section>
       )}

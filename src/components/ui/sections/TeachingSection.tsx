@@ -33,7 +33,7 @@ export function TeachingSection({ data }: { data: TeachingContent }) {
       </div>
 
       {/* Interactive Classroom Simulators */}
-      <div className="space-y-3">
+      <div id="simulators" className="scroll-mt-4 space-y-3">
         <h3 className="font-display text-base font-semibold text-slate-900">
           Try the classroom simulators
         </h3>

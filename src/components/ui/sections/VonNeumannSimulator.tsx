@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Play, RotateCcw, StepForward } from "lucide-react";
+import { createPortal } from "react-dom";
+import { ExternalLink, Maximize2, Play, RotateCcw, StepForward, X } from "lucide-react";
 
 interface StepState {
   phase: "Fetch" | "Decode" | "Execute";
@@ -119,6 +120,7 @@ const STEPS: StepState[] = [
 
 export function VonNeumannSimulator() {
   const [stepIdx, setStepIdx] = useState(0);
+  const [labOpen, setLabOpen] = useState(false);
   const step = STEPS[stepIdx];
   const storedValue = stepIdx >= STEPS.length - 1 ? "20" : "0";
 
@@ -243,6 +245,72 @@ export function VonNeumannSimulator() {
       <p className="mt-3 rounded-lg bg-slate-100 px-3 py-2 text-xs leading-relaxed text-slate-700">
         {step.note}
       </p>
+
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
+        <button
+          type="button"
+          onClick={() => setLabOpen(true)}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#0f766e]/30 bg-[#0f766e]/10 px-3 py-1.5 text-xs font-medium text-[#0f766e] hover:bg-[#0f766e]/20"
+        >
+          <Maximize2 className="h-3.5 w-3.5" />
+          Launch full Von Neumann lab
+        </button>
+        <a
+          href="/simulators/von-neumann.html"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 hover:text-slate-800"
+        >
+          Open in new tab
+          <ExternalLink className="h-3 w-3" />
+        </a>
+      </div>
+
+      {labOpen &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-label="Full Von Neumann Simulator Lab"
+            className="fixed inset-0 z-[100] flex flex-col bg-slate-950/95 p-3 backdrop-blur-sm sm:p-6"
+          >
+            <div className="mb-2 flex items-center justify-between text-white">
+              <div>
+                <div className="font-display text-sm font-semibold">
+                  Von Neumann Architecture Lab
+                </div>
+                <div className="text-[11px] text-slate-400">
+                  Full interactive CPU, buses, registers, RAM & I/O simulator
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <a
+                  href="/simulators/von-neumann.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs text-slate-200 hover:bg-slate-800"
+                >
+                  New tab
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setLabOpen(false)}
+                  className="inline-flex items-center gap-1 rounded-lg bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-slate-700"
+                >
+                  <X className="h-3.5 w-3.5" />
+                  Close
+                </button>
+              </div>
+            </div>
+            <iframe
+              src="/simulators/von-neumann.html"
+              title="Full Von Neumann Simulator"
+              className="h-full w-full flex-1 rounded-xl border border-slate-800 bg-[#04080d]"
+            />
+          </div>,
+          document.body
+        )}
     </div>
   );
 }
