@@ -1,0 +1,18 @@
+{
+  "slug": "iub-alumni-bridge",
+  "category": "foundry",
+  "title": "IUB Alumni Bridge",
+  "summary": "Laravel & MySQL networking platform connecting current university students with alumni mentors.",
+  "problem": "Students struggled to discover and connect with graduates working in their target industries.",
+  "built": "A group-built web application with authentication, profiles, and alumni-student networking directories.",
+  "role": "Team member (Group project)",
+  "stack": ["Laravel", "PHP", "MySQL", "Bootstrap", "JavaScript"],
+  "status": "archived",
+  "impact": "University software engineering group showcase.",
+  "links": [
+    { "label": "GitHub", "url": "https://github.com/injamam00155/IUB_Alumni_Bridge" }
+  ],
+  "images": [],
+  "permissionToPublish": "Public GitHub repo.",
+  "isGroupProject": true
+}

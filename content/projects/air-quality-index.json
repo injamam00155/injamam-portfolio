@@ -1,0 +1,18 @@
+{
+  "slug": "air-quality-index",
+  "category": "foundry",
+  "title": "Air Quality Index Dashboard",
+  "summary": "Django & MySQL web platform tracking regional air pollution levels and AQI readings.",
+  "problem": "Residents and learners needed an accessible view of local pollution measurements and air-quality categories.",
+  "built": "A group web application ingesting and displaying area-level AQI records and historical pollution indicators.",
+  "role": "Team member (Group project)",
+  "stack": ["Django", "Python", "MySQL", "HTML", "CSS", "JavaScript"],
+  "status": "archived",
+  "impact": "Academic coursework project (CSE303).",
+  "links": [
+    { "label": "GitHub", "url": "https://github.com/injamam00155/CSE303-sec-03-Group-03" }
+  ],
+  "images": [],
+  "permissionToPublish": "Public GitHub repo.",
+  "isGroupProject": true
+}

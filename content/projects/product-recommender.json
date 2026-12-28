@@ -1,0 +1,16 @@
+{
+  "slug": "product-recommender",
+  "category": "foundry",
+  "title": "Product Recommendation System",
+  "summary": "Personalized ML recommendation prototype combining user preferences with aggregate product ratings.",
+  "problem": "Helping shoppers discover relevant items quickly inside growing product catalogs.",
+  "built": "A Python recommendation engine notebook ranking products using user preference signals and rating statistics.",
+  "role": "AI Intern (ADN Diginet Ltd.)",
+  "stack": ["Python", "Scikit-Learn", "Pandas", "Jupyter"],
+  "status": "archived",
+  "impact": "Internship ML milestone covering feature engineering and ranking evaluation.",
+  "links": [],
+  "images": [],
+  "permissionToPublish": "Public summary approved.",
+  "isGroupProject": false
+}

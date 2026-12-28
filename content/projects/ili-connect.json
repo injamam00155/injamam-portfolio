@@ -1,0 +1,16 @@
+{
+  "slug": "ili-connect",
+  "category": "foundry",
+  "title": "ILI Connect (WhatsApp Cloud API)",
+  "summary": "WhatsApp messaging bridge for Inspired Learning with Injamam updates, schedule notices, and parent communication.",
+  "problem": "Important class reminders and fee notices get buried in casual chat threads without structured delivery tracking.",
+  "built": "An integration service built on the WhatsApp Cloud API to automate structured notifications and two-way enquiry routing for ILI.",
+  "role": "Solo builder",
+  "stack": ["WhatsApp Cloud API", "Node.js", "Webhooks", "Docker"],
+  "status": "building",
+  "impact": "In active development for ILI Banasree and Shahjadpur cohorts.",
+  "links": [],
+  "images": [],
+  "permissionToPublish": "Public description approved; keep webhook endpoints private.",
+  "isGroupProject": false
+}

@@ -1,0 +1,100 @@
+{
+  "headline": "Teaching and mentorship",
+  "summary": "Connecting Cambridge exam rigour with real programming, AI literacy, and interactive simulations across classrooms and small-group coaching.",
+  "stats": [
+    { "value": "8 years", "label": "Cambridge teaching and tutoring" },
+    { "value": "4 subjects", "label": "Physics, Chemistry, Maths, CS" },
+    { "value": "2 centres", "label": "ILI Banasree and Shahjadpur" }
+  ],
+  "roles": [
+    {
+      "title": "Senior Computer Science Teacher",
+      "organization": "Glenrich International School, Uttara",
+      "period": "September 2024 – Present",
+      "detail": "Started in the Mathematics department and moved to Senior Computer Science teacher in June 2025. Teaches upper secondary Cambridge IGCSE and AS/A Level CS plus selected lower secondary classes, coordinates school-wide substitution duty, and supports the Dean of Academics with planning and reporting."
+    },
+    {
+      "title": "Founder and Instructor",
+      "organization": "Inspired Learning with Injamam (ILI)",
+      "period": "2023 – Present",
+      "detail": "Runs two Dhaka centres (Banasree and Shahjadpur) preparing IGCSE, O Level, AS and A Level learners across Maths, Physics, Chemistry, and Computer Science using structured OneNote notebooks, custom AI tutors, and original worksheets."
+    },
+    {
+      "title": "Computer Science Teacher",
+      "organization": "Capstone School Dhaka",
+      "period": "2022 – 2023",
+      "detail": "Taught Cambridge O and A Level Computer Science full-time, built schemes of work and interactive labs, authored internal assessments, and assisted academic reporting and substitution scheduling."
+    },
+    {
+      "title": "Teaching Assistant and Private Tutor",
+      "organization": "Independent & Partner Institutes (Dhaka)",
+      "period": "2018 – 2024",
+      "detail": "Assisted lab/proxy classes and assessment preparation across CS, Physics, Mathematics, and Chemistry, and privately tutored 20+ students home and online through O, AS, and A Level examinations."
+    }
+  ],
+  "coursesDesigned": [
+    {
+      "title": "Structured Python Course",
+      "audience": "Secondary & beginner programmers",
+      "description": "Project-first introduction to variables, control flow, functions, file handling, and problem solving aligned with Cambridge programming requirements."
+    },
+    {
+      "title": "Practical CS Curriculum (Grades 6–8)",
+      "audience": "Lower secondary students",
+      "description": "Hands-on sequence bridging algorithmic thinking, visual logic, basic web literacy, and introductory Python before IGCSE."
+    }
+  ],
+  "extras": [
+    {
+      "title": "Waterloo CEMC Contest Coordination",
+      "detail": "Coordinated student participation and preparation for University of Waterloo mathematics and computing contests."
+    },
+    {
+      "title": "Python Workshop Instructor — JUKTI (IUB CSE Club)",
+      "detail": "Led a practical Python workshop for undergraduate computer science students (2024)."
+    },
+    {
+      "title": "Excel Workshop Instructor — IUB E-Business Club",
+      "detail": "Taught spreadsheet modeling, formulas, and data organisation workflows (2023)."
+    }
+  ],
+  "sampleMaterialsNote": "Original ILI revision notes and branded worksheets only — no exam-board past paper questions are published here.",
+  "iliResources": [
+    {
+      "level": "O Level",
+      "subject": "Mathematics D",
+      "oneNoteUrl": "https://1drv.ms/o/c/3740f95480c6cba5/EqXLxoBU-UAggDdrUAAAAAABY8FLwyf62ZjNLlW9v9BDmQ?e=nXs5gq",
+      "customGptUrl": "https://chatgpt.com/g/g-688a4d974ac88191bb8b0a5ccb2b9f37-caie-o-level-maths-d-inspired-learning"
+    },
+    {
+      "level": "O Level",
+      "subject": "Additional Mathematics",
+      "oneNoteUrl": "https://1drv.ms/o/c/3740f95480c6cba5/EqXLxoBU-UAggDdvUAAAAAABZ-LgGNPbZcRb2dIT3Vj_Mg?e=6obV48",
+      "customGptUrl": "https://chatgpt.com/g/g-688a55352408819193bada4a873e2240-caie-o-level-add-maths-inspired-learning"
+    },
+    {
+      "level": "A Level",
+      "subject": "Pure Maths 1 (P1)",
+      "oneNoteUrl": "https://1drv.ms/o/c/3740f95480c6cba5/EqXLxoBU-UAggDdYUAAAAAABvwTY-DtY2OLNbUof0UbQZQ?e=huOp6s",
+      "customGptUrl": "https://chatgpt.com/g/g-688a574878e88191907e2a38df909def-caie-a-level-maths-p1-inspired-learning"
+    },
+    {
+      "level": "A Level",
+      "subject": "Mechanics (M)",
+      "oneNoteUrl": "https://1drv.ms/o/c/3740f95480c6cba5/EqXLxoBU-UAggDdcUAAAAAABZsdHKvYUrQ_HXx-pucMn9A?e=DFMNca",
+      "customGptUrl": "https://chatgpt.com/g/g-689f7229503c819197bf5a9b7f873924-caie-a-level-maths-m-inspired-learning"
+    },
+    {
+      "level": "A Level",
+      "subject": "Pure Maths 3 (P3)",
+      "oneNoteUrl": "https://1drv.ms/o/c/3740f95480c6cba5/EqXLxoBU-UAggDdQUAAAAAABv8G0hksZD62vofmReTr1Ng?e=gOM5W6",
+      "customGptUrl": "https://chatgpt.com/g/g-689f70e3edb88191b1783096dfc2c2ab-caie-a-level-maths-p3-inspired-learning"
+    },
+    {
+      "level": "A Level",
+      "subject": "Probability & Statistics 1 (S1)",
+      "oneNoteUrl": "https://1drv.ms/o/c/3740f95480c6cba5/EqXLxoBU-UAggDdUUAAAAAABnWcVpNswYPad6BcF3vQoYA?e=eDDA7U",
+      "customGptUrl": "https://chatgpt.com/g/g-689f729da0988191874110a098bd5e19-caie-a-level-maths-s1-inspired-learning"
+    }
+  ]
+}

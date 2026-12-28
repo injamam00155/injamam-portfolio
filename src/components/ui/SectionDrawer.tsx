@@ -1,0 +1,108 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { X } from "lucide-react";
+import type { PortfolioData } from "@/types/portfolio";
+import { STATION_MAP } from "@/lib/stations";
+import { usePortfolioStore } from "@/store/usePortfolioStore";
+import { TeachingSection } from "./sections/TeachingSection";
+import { ResearchSection } from "./sections/ResearchSection";
+import { FdeSection } from "./sections/FdeSection";
+import { FoundrySection } from "./sections/FoundrySection";
+import { InfrastructureSection } from "./sections/InfrastructureSection";
+import { CredentialsSection } from "./sections/CredentialsSection";
+import { ContactSection } from "./sections/ContactSection";
+
+export function SectionDrawer({ data }: { data: PortfolioData }) {
+  const activeStation = usePortfolioStore((s) => s.activeStation);
+  const drawerOpen = usePortfolioStore((s) => s.drawerOpen);
+  const closeDrawer = usePortfolioStore((s) => s.closeDrawer);
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = 0;
+    }
+  }, [activeStation, drawerOpen]);
+
+  if (!drawerOpen || activeStation === "hub") return null;
+
+  const st = STATION_MAP[activeStation];
+  const dark = st.isDarkMood;
+  const fdeProjects = data.projects.filter((p) => p.category === "fde");
+  const foundryProjects = data.projects.filter((p) => p.category === "foundry");
+
+  return (
+    <aside
+      role="dialog"
+      aria-label={st.label}
+      className={`fixed inset-x-0 bottom-0 top-14 z-30 flex flex-col border-l shadow-2xl backdrop-blur-xl transition-colors sm:inset-x-auto sm:bottom-0 sm:right-0 sm:top-0 sm:w-[540px] sm:max-w-[92vw] lg:w-[600px] ${
+        dark
+          ? "border-slate-700/70 bg-slate-950/92 text-slate-100"
+          : "border-slate-900/10 bg-[#f8fafc]/94 text-[#141d2e]"
+      }`}
+    >
+      <div
+        className={`flex items-center justify-between border-b px-5 py-3.5 ${
+          dark ? "border-slate-800" : "border-slate-200/90"
+        }`}
+      >
+        <div className="flex items-center gap-2.5">
+          <span
+            className="h-2.5 w-2.5 rounded-full"
+            style={{ backgroundColor: st.accentColor }}
+          />
+          <div>
+            <div className="font-display text-sm font-semibold">{st.label}</div>
+            <div
+              className={`text-[11px] ${
+                dark ? "text-slate-400" : "text-slate-500"
+              }`}
+            >
+              {st.tagline}
+            </div>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={closeDrawer}
+          aria-label="Close panel"
+          className={`rounded-full p-1.5 transition ${
+            dark
+              ? "text-slate-300 hover:bg-slate-800"
+              : "text-slate-600 hover:bg-slate-200/70"
+          }`}
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+
+      <div
+        ref={scrollRef}
+        className="drawer-scroll flex-1 overflow-y-auto px-5 py-5 pb-24 sm:pb-10"
+      >
+        {activeStation === "teaching" && (
+          <TeachingSection data={data.teaching} />
+        )}
+        {activeStation === "research" && (
+          <ResearchSection data={data.research} dark />
+        )}
+        {activeStation === "fde" && <FdeSection projects={fdeProjects} />}
+        {activeStation === "foundry" && (
+          <FoundrySection projects={foundryProjects} dark />
+        )}
+        {activeStation === "deployments" && (
+          <InfrastructureSection data={data.infrastructure} dark />
+        )}
+        {activeStation === "credentials" && (
+          <CredentialsSection
+            site={data.site}
+            experience={data.experience}
+            credentials={data.credentials}
+          />
+        )}
+        {activeStation === "contact" && <ContactSection site={data.site} />}
+      </div>
+    </aside>
+  );
+}

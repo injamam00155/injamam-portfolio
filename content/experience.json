@@ -1,0 +1,111 @@
+{
+  "headline": "Experience",
+  "timeline": [
+    {
+      "period": "Sep 2024 – Present",
+      "role": "Mathematics Faculty, then Senior Computer Science Teacher",
+      "organization": "Glenrich International School, Uttara",
+      "type": "Teaching",
+      "highlights": [
+        "Began in the Mathematics department and moved to Senior Computer Science teacher in June 2025.",
+        "Designs and delivers Cambridge IGCSE, AS & A Level CS curriculum alongside selected lower secondary classes.",
+        "Coordinates whole-school substitution duty and supports the Dean of Academics with reporting and timetabling."
+      ]
+    },
+    {
+      "period": "May 2026 – Jun 2026",
+      "role": "Data Annotation Specialist (Contract)",
+      "organization": "G2i Inc. (Remote)",
+      "type": "AI & Engineering",
+      "highlights": [
+        "Task-based AI data annotation, quality rubric review, and model evaluation workflows."
+      ]
+    },
+    {
+      "period": "2023 – Present",
+      "role": "Founder & Lead Instructor",
+      "organization": "Inspired Learning with Injamam (ILI)",
+      "type": "Founder",
+      "highlights": [
+        "Operates two Dhaka coaching centres (Banasree and Shahjadpur) for IGCSE, O Level, AS & A Level.",
+        "Built the ILI coaching management system, automated worksheet pipelines, OneNote hubs, and 6 Custom GPT tutors."
+      ]
+    },
+    {
+      "period": "Apr 2024 – Jun 2024",
+      "role": "Junior AI Engineer (Contract)",
+      "organization": "Annex AI (Remote)",
+      "type": "AI & Engineering",
+      "highlights": [
+        "Built computer vision pipelines from data ingestion to deployment with benchmarking and database design.",
+        "Shipped core prototyping for a masked and unmasked face recognition system."
+      ]
+    },
+    {
+      "period": "From Apr 2024",
+      "role": "Junior AI Engineer",
+      "organization": "ADN Diginet Ltd.",
+      "type": "AI & Engineering",
+      "highlights": [
+        "Data preprocessing, model evaluation, algorithm optimization, troubleshooting, and deployment support.",
+        "End date to be confirmed on final public CV update."
+      ]
+    },
+    {
+      "period": "Oct 2023 – Mar 2024",
+      "role": "AI Trainee",
+      "organization": "ADN Diginet Ltd.",
+      "type": "AI & Engineering",
+      "highlights": [
+        "Data collection, cleaning, AI algorithm development, model validation, and deployment assistance."
+      ]
+    },
+    {
+      "period": "May 2023 – Sep 2023",
+      "role": "AI Intern",
+      "organization": "ADN Diginet Ltd.",
+      "type": "AI & Engineering",
+      "highlights": [
+        "Completed end-to-end ML workflows: Potato Plant Disease Detection, Product Recommender, and EduBot."
+      ]
+    },
+    {
+      "period": "2022 – 2023",
+      "role": "Computer Science Teacher (O & A Level)",
+      "organization": "Capstone School Dhaka",
+      "type": "Teaching",
+      "highlights": [
+        "Full-time Cambridge CS instruction, schemes of work, internal assessments, reporting, and substitution coordination."
+      ]
+    },
+    {
+      "period": "2018 – 2024",
+      "role": "Teaching Assistant & Private Tutor",
+      "organization": "Cambridge O / AS / A Level",
+      "type": "Teaching",
+      "highlights": [
+        "Supported lab/proxy classes and assessments across CS, Physics, Mathematics, and Chemistry; privately tutored 20+ students."
+      ]
+    }
+  ],
+  "leadership": [
+    {
+      "role": "Head of Events",
+      "organization": "JUKTI — Official CSE Club of IUB",
+      "period": "2023",
+      "detail": "Directed club events, logistics, and execution; previously served as Public Relations Sub-Executive (2022)."
+    },
+    {
+      "role": "President",
+      "organization": "Manarat Students' Welfare Association",
+      "period": "2018 – 2019",
+      "detail": "Led community engagement, budgeting, volunteer teams, and student welfare events."
+    },
+    {
+      "role": "Welfare Volunteer",
+      "organization": "Project Solace",
+      "period": "2020",
+      "detail": "Supported community outreach and student-led relief initiatives."
+    }
+  ]
+}

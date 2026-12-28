@@ -1,0 +1,16 @@
+{
+  "slug": "agent-skills-starter",
+  "category": "foundry",
+  "title": "Shared Agent Skills & Project Starter",
+  "summary": "Reusable coding-agent workflows, prompts, and scaffolded templates for shipping reliable full-stack projects faster.",
+  "problem": "Starting every project or automation from scratch wastes time re-establishing guardrails, commit rules, testing habits, and folder structure.",
+  "built": "A personal library of structured agent skills and starter templates standardising code quality, documentation, security checks, and deployment readiness.",
+  "role": "Author",
+  "stack": ["TypeScript", "Python", "Markdown Skills", "Git", "Docker"],
+  "status": "live",
+  "impact": "Accelerates prototyping across client, teaching, and research projects.",
+  "links": [],
+  "images": [],
+  "permissionToPublish": "Public summary approved.",
+  "isGroupProject": false
+}

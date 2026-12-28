@@ -1,0 +1,16 @@
+{
+  "slug": "potato-leaf-disease",
+  "category": "foundry",
+  "title": "Potato Plant Disease Detection",
+  "summary": "Deep-learning image classifier built during my ADN Diginet AI internship to identify potato crop diseases from leaf photos.",
+  "problem": "Late visual diagnosis of crop blight hurts yield for farmers without immediate access to agricultural specialists.",
+  "built": "A CNN-based image analysis notebook trained to classify early signs of disease from potato leaf images.",
+  "role": "AI Intern (ADN Diginet Ltd.)",
+  "stack": ["Python", "TensorFlow", "Keras", "OpenCV", "Jupyter"],
+  "status": "archived",
+  "impact": "Demonstrated end-to-end data preprocessing, augmentation, training, and evaluation on agricultural imagery.",
+  "links": [],
+  "images": [],
+  "permissionToPublish": "Public summary approved.",
+  "isGroupProject": false
+}

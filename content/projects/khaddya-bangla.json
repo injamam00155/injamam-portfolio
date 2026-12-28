@@ -1,0 +1,18 @@
+{
+  "slug": "khaddya-bangla",
+  "category": "foundry",
+  "title": "Khaddya Bangla Recipe Finder",
+  "summary": "Lightweight ingredient-based recipe discovery frontend powered by JSON data and deployed on Netlify.",
+  "problem": "Finding traditional recipes based on ingredients already available at home.",
+  "built": "A fast static web interface allowing users to filter and browse dishes dynamically from structured JSON data.",
+  "role": "Developer",
+  "stack": ["HTML", "CSS", "JavaScript", "JSON API", "Netlify"],
+  "status": "archived",
+  "impact": "MIS455 web development showcase project.",
+  "links": [
+    { "label": "Live Demo", "url": "https://mis455-final-khaddo-bangla.netlify.app/" }
+  ],
+  "images": [],
+  "permissionToPublish": "Public demo.",
+  "isGroupProject": false
+}

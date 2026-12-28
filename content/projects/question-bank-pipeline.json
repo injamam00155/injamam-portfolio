@@ -1,0 +1,16 @@
+{
+  "slug": "question-bank-pipeline",
+  "category": "fde",
+  "title": "Structured Question Bank Pipeline",
+  "summary": "Rule-based document extraction pipeline converting structured assessment papers into tagged, reusable metadata records.",
+  "problem": "Preparing topical practice sets manually requires repeatedly locating, tagging, and cross-referencing questions and rubrics across large collections of PDFs.",
+  "built": "An automated Python extraction and classification pipeline that segments documents structurally, assigns syllabus tags, and outputs clean database-ready Markdown records.",
+  "role": "Architect and developer",
+  "stack": ["Python", "PDF Parsing", "Rule-based NLP", "PostgreSQL", "Markdown"],
+  "status": "building",
+  "impact": "Speeds up internal curriculum indexing while keeping quality checks deterministic and auditable.",
+  "links": [],
+  "images": [],
+  "permissionToPublish": "Active internal pipeline — no exam-board question content displayed.",
+  "isGroupProject": false
+}

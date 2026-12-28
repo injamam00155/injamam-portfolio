@@ -1,0 +1,18 @@
+{
+  "slug": "student-performance-monitoring",
+  "category": "foundry",
+  "title": "Student Performance Monitoring System",
+  "summary": "Multi-role Django & MySQL web application enabling students, faculty, and admins to track academic outcomes.",
+  "problem": "Course instructors and students lacked a single dashboard to monitor assessments and course performance trends.",
+  "built": "A full-stack university group project built with Django, MySQL, HTML, CSS, and JavaScript featuring role-based views.",
+  "role": "Team member (Group project)",
+  "stack": ["Django", "Python", "MySQL", "HTML", "CSS", "JavaScript"],
+  "status": "archived",
+  "impact": "Academic coursework project (CSE303).",
+  "links": [
+    { "label": "GitHub", "url": "https://github.com/injamam00155/CSE303-sec-04-Group-03" }
+  ],
+  "images": [],
+  "permissionToPublish": "Public GitHub repo.",
+  "isGroupProject": true
+}

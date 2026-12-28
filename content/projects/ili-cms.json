@@ -1,0 +1,16 @@
+{
+  "slug": "ili-cms",
+  "category": "fde",
+  "title": "ILI Coaching Management System",
+  "summary": "Custom operations platform running student rosters, attendance, fees, and batch workflows for two Dhaka coaching centres.",
+  "problem": "Managing students across two branches (Banasree and Shahjadpur) and four Cambridge subjects using scattered spreadsheets created manual reconciliation overhead and delayed parent updates.",
+  "built": "A full-stack management platform in Next.js, FastAPI, and PostgreSQL that treats Google Sheets as the master record while giving staff a fast, validated interface for daily operations.",
+  "role": "Founder, architect, and sole developer",
+  "stack": ["Next.js", "FastAPI", "PostgreSQL", "Google Sheets API", "Docker"],
+  "status": "live",
+  "impact": "Centralised records across two centres while keeping a familiar spreadsheet source of truth for non-technical workflows.",
+  "links": [],
+  "images": [],
+  "permissionToPublish": "Public case study using anonymised sample data.",
+  "isGroupProject": false
+}

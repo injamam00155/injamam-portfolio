@@ -1,0 +1,18 @@
+{
+  "slug": "pirojpur-churashiyan",
+  "category": "foundry",
+  "title": "Pirojpur Churashiyan Event Page",
+  "summary": "Dynamic Django & PostgreSQL event site supporting registration, notifications, and live participant listings.",
+  "problem": "Community reunion organisers needed an online registration page with clear attendee rosters.",
+  "built": "A web portal handling sign-ups, confirmation notifications, and public participant tables backed by PostgreSQL.",
+  "role": "Developer",
+  "stack": ["Django", "PostgreSQL", "Bootstrap", "HTML", "CSS", "JavaScript"],
+  "status": "archived",
+  "impact": "Replaced manual registration lists for a regional community event.",
+  "links": [
+    { "label": "GitHub", "url": "https://github.com/injamam00155/churashiyan" }
+  ],
+  "images": [],
+  "permissionToPublish": "Public GitHub repo.",
+  "isGroupProject": false
+}

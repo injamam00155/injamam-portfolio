@@ -1,0 +1,64 @@
+{
+  "headline": "Research and publications",
+  "summary": "Peer-reviewed machine learning and computer vision research indexed in Scopus and Web of Science, informing future graduate work in adaptive learning systems.",
+  "interests": [
+    "Applied deep learning",
+    "Adaptive and personalised learning",
+    "Computer vision",
+    "Educational AI"
+  ],
+  "studyNext": "For graduate study, I want to combine applied deep learning with adaptive and personalised learning — building models and evaluation methods that respond to how real students reason, practice, and close misconceptions.",
+  "metrics": {
+    "publications": 2,
+    "googleScholarCitations": 60,
+    "scopusCitations": 49,
+    "hIndex": 1,
+    "orcid": "0009-0006-8424-7861",
+    "orcidUrl": "https://orcid.org/0009-0006-8424-7861",
+    "scholarUrl": "https://scholar.google.com/citations?user=odHkZ7gAAAAJ",
+    "scopusUrl": "https://www.scopus.com/authid/detail.uri?authorId=59364867200",
+    "researchGateUrl": "https://www.researchgate.net/profile/Injamam-Ul-Haque",
+    "checkedNote": "Citation snapshot checked Dec 2026"
+  },
+  "papers": [
+    {
+      "id": "cnn-bidnet",
+      "title": "A Smart Surveillance System for Facemask Detection Using Custom CNN-BIDNet",
+      "authors": "Injamam ul Haque, M. Alam Bhuiyan, S. M. A. Sayed Al Banna, M. Haq Bhuiyan, K. Alam, and M. F. Monir",
+      "venue": "IEEE Access",
+      "date": "May 2024",
+      "volumePages": "Vol. 12, pp. 122769–122784",
+      "role": "First author (BSc senior project)",
+      "problem": "General-purpose object detectors struggle to stay both accurate and lightweight when monitoring facemask compliance across varied real-world camera angles and lighting.",
+      "method": "Designed a custom CNN architecture (BIDNet) tailored for real-time facemask detection and classification inside a smart surveillance pipeline.",
+      "result": "Outperformed generalized baseline architectures in detection accuracy and computational efficiency across diverse evaluation scenes.",
+      "doi": "10.1109/ACCESS.2024.3407534",
+      "doiUrl": "https://doi.org/10.1109/ACCESS.2024.3407534",
+      "ieeeUrl": "https://ieeexplore.ieee.org/document/10542134",
+      "bibtex": "@article{haque2024cnnbidnet,\n  author={Ul Haque, Injamam and Alam Bhuiyan, M. and Sayed Al Banna, S. M. A. and Haq Bhuiyan, M. and Alam, K. and Monir, M. F.},\n  title={A Smart Surveillance System for Facemask Detection Using Custom CNN-BIDNet},\n  journal={IEEE Access},\n  year={2024},\n  volume={12},\n  pages={122769--122784},\n  doi={10.1109/ACCESS.2024.3407534}\n}"
+    },
+    {
+      "id": "lstm-dnn-stock",
+      "title": "Enhancing Stock Market Prediction: A Robust LSTM-DNN Model Analysis on 26 Real-Life Datasets",
+      "authors": "K. Alam, M. H. Bhuiyan, Injamam ul Haque, M. F. Monir, and T. Ahmed",
+      "venue": "IEEE Access",
+      "date": "July 2024",
+      "volumePages": "Vol. 12, pp. 122757–122768",
+      "role": "Third author",
+      "problem": "Many time-series forecasting models report strong metrics on one curated stock ticker but lose robustness across noisy, heterogeneous real-world markets.",
+      "method": "Evaluated a hybrid LSTM-DNN forecasting architecture systematically across 26 real-life stock market datasets.",
+      "result": "Demonstrated consistent gains in predictive accuracy and robustness across diverse market volatility regimes compared to baseline models.",
+      "doi": "10.1109/ACCESS.2024.3434524",
+      "doiUrl": "https://doi.org/10.1109/ACCESS.2024.3434524",
+      "ieeeUrl": "https://ieeexplore.ieee.org/document/10613029",
+      "bibtex": "@article{alam2024lstmdnn,\n  author={Alam, K. and Bhuiyan, M. H. and Ul Haque, Injamam and Monir, M. F. and Ahmed, T.},\n  title={Enhancing Stock Market Prediction: A Robust LSTM-DNN Model Analysis on 26 Real-Life Datasets},\n  journal={IEEE Access},\n  year={2024},\n  volume={12},\n  pages={122757--122768},\n  doi={10.1109/ACCESS.2024.3434524}\n}"
+    }
+  ],
+  "peerReview": {
+    "journal": "IEEE Access",
+    "date": "May 2024",
+    "manuscript": "Developing a Plug-and-play Meta-detector for Few-shot Fine-grained Image Categorization",
+    "recognition": "Certificate of Reviewer Recognition signed by the Managing Editor, IEEE Access",
+    "driveUrl": "https://drive.google.com/file/d/1ZTirU4keIAUw27fHm982vNswyTRUjM8G/view"
+  }
+}

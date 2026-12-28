@@ -1,0 +1,18 @@
+{
+  "slug": "e-school",
+  "category": "foundry",
+  "title": "E-School Resource Portal",
+  "summary": "Clean frontend portal gathering classroom links and study resources into a single student hub.",
+  "problem": "Students lost time hunting across chat threads and drives for basic classroom materials.",
+  "built": "A browser-based school hub organising lessons, schedules, and subject resources into one responsive layout.",
+  "role": "Developer",
+  "stack": ["HTML", "CSS", "JavaScript", "Netlify"],
+  "status": "archived",
+  "impact": "MIS455 coursework prototype that later informed ILI's digital resource hubs.",
+  "links": [
+    { "label": "Live Demo", "url": "https://mis455-2021397.netlify.app/" }
+  ],
+  "images": [],
+  "permissionToPublish": "Public demo.",
+  "isGroupProject": false
+}

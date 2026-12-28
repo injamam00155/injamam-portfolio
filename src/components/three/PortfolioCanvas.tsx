@@ -1,0 +1,109 @@
+"use client";
+
+import { Component, useRef, useState, type ReactNode } from "react";
+import * as THREE from "three";
+import { Canvas } from "@react-three/fiber";
+import { ContactShadows, Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
+import Link from "next/link";
+import { CourtyardBase } from "./CourtyardBase";
+import { Avatar } from "./Avatar";
+import { Stations } from "./Stations";
+import { SceneRig } from "./SceneRig";
+
+class WebGLErrorBoundary extends Component<
+  { children: ReactNode },
+  { hasError: boolean }
+> {
+  constructor(props: { children: ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="flex h-full w-full flex-col items-center justify-center bg-[#eaf0f6] px-6 text-center text-[#141d2e]">
+          <h2 className="font-display text-2xl font-semibold">
+            3D view is unavailable on this browser
+          </h2>
+          <p className="mt-2 max-w-md text-sm text-[#4c5b75]">
+            Your device or browser paused WebGL rendering. Every section, simulator, paper, and link is available in the fast plain view.
+          </p>
+          <Link
+            href="/plain"
+            className="mt-5 rounded-full bg-[#141d2e] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#1e293b]"
+          >
+            Open plain portfolio
+          </Link>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+export default function PortfolioCanvas() {
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const avatarPosRef = useRef(new THREE.Vector3(0, 0, 0.2));
+  const [dpr, setDpr] = useState<number | [number, number]>([1, 2]);
+
+  return (
+    <WebGLErrorBoundary>
+      <div className="relative h-full w-full overflow-hidden">
+        <Canvas
+          shadows="percentage"
+          dpr={dpr}
+          camera={{ position: [0.4, 10.6, 15.2], fov: 40, near: 0.1, far: 120 }}
+          gl={{ antialias: true, powerPreference: "high-performance" }}
+          role="img"
+          aria-label="Interactive 3D courtyard portfolio map with seven navigable stations"
+        >
+          <PerformanceMonitor
+            onDecline={() => setDpr(1)}
+            onIncline={() => setDpr([1, 2])}
+            flipflops={3}
+            onFallback={() => setDpr(1)}
+          />
+          <Environment resolution={256} frames={1}>
+            <Lightformer
+              form="rect"
+              intensity={1.6}
+              position={[0, 8, 5]}
+              rotation={[-Math.PI / 3, 0, 0]}
+              scale={[14, 6, 1]}
+              color="#ffffff"
+            />
+            <Lightformer
+              form="ring"
+              intensity={0.9}
+              position={[-6, 4, -6]}
+              scale={6}
+              color="#dbeafe"
+            />
+          </Environment>
+
+          <SceneRig avatarPosRef={avatarPosRef} />
+          <CourtyardBase />
+          <Stations overlayRef={overlayRef} />
+          <Avatar avatarPosRef={avatarPosRef} />
+
+          <ContactShadows
+            position={[0, 0.01, 0]}
+            opacity={0.34}
+            scale={22}
+            blur={2.2}
+            far={7}
+            frames={1}
+          />
+        </Canvas>
+        {/* Dedicated portal target for drei <Html> labels (R3F 9 + Drei 10 + React 19 fix) */}
+        <div
+          ref={overlayRef}
+          className="pointer-events-none absolute inset-0 z-10 overflow-hidden"
+        />
+      </div>
+    </WebGLErrorBoundary>
+  );
+}

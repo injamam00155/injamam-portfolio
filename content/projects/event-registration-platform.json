@@ -1,0 +1,16 @@
+{
+  "slug": "event-registration-platform",
+  "category": "fde",
+  "title": "Event Registration & Digital ID Platform",
+  "summary": "End-to-end event registration flow with bKash payment handling, automated ID card generation, and an interactive lucky wheel.",
+  "problem": "Organisers needed a reliable way to collect registrations and local mobile payments, verify attendees, issue branded ID cards automatically, and run live engagement draws without manual spreadsheets.",
+  "built": "A web platform integrating bKash payment verification, automated attendee ID card generation, status tracking, and a browser-based lucky wheel tied directly to verified participants.",
+  "role": "Lead developer and deployment owner",
+  "stack": ["Next.js", "Node.js", "PostgreSQL", "bKash API", "Automated PDF/ID"],
+  "status": "live",
+  "impact": "Replaced manual receipt checking and hand-made badges with an automated registration-to-check-in pipeline.",
+  "links": [],
+  "images": [],
+  "permissionToPublish": "Client-approved case study summary.",
+  "isGroupProject": false
+}

@@ -1,0 +1,94 @@
+{
+  "name": "Injamam ul Haque",
+  "shortName": "Injamam",
+  "headline": "I teach computer science and build software and AI tools.",
+  "subheadline": "BSc in Computer Science, IEEE Access author, founder of Inspired Learning with Injamam.",
+  "heroCtaPrimary": "See my work",
+  "heroCtaSecondary": "Download CV",
+  "heroSkipLabel": "Skip 3D",
+  "location": "Dhaka, Bangladesh",
+  "email": "connect@injamamhaque.com",
+  "domains": {
+    "portfolio": "https://injamamhaque.com",
+    "projects": "https://injamam.dev"
+  },
+  "about": [
+    "I am currently a Senior Computer Science teacher at Glenrich International School in Uttara and the founder of Inspired Learning with Injamam (ILI) in Dhaka, where I teach Cambridge IGCSE, O Level, AS and A Level learners across Physics, Chemistry, Mathematics, and Computer Science.",
+    "I started tutoring in 2018 while studying Computer Science at Independent University, Bangladesh (CGPA 3.88/4.00). Along the way I moved through AI internship, trainee, and engineering roles at ADN Diginet and Annex AI, worked on AI data annotation and evaluation contracts through G2i, and published two peer-reviewed papers in IEEE Access.",
+    "Next, I am preparing for graduate study in applied deep learning and adaptive learning systems — combining rigorous research with practical software tools that genuinely help teachers, students, and small teams work better."
+  ],
+  "skillGroups": [
+    {
+      "label": "Languages",
+      "skills": ["Python", "TypeScript", "JavaScript", "C++", "Java", "SQL", "PHP", "Bash"]
+    },
+    {
+      "label": "AI & ML",
+      "skills": ["PyTorch", "TensorFlow", "Keras", "Scikit-Learn", "OpenCV", "Hugging Face", "OR-Tools", "Data Annotation"]
+    },
+    {
+      "label": "Web & Data",
+      "skills": ["Next.js", "React", "FastAPI", "Django", "Node.js", "Laravel", "PostgreSQL", "MySQL", "Supabase"]
+    },
+    {
+      "label": "Cloud & Ops",
+      "skills": ["Linux VPS", "Docker", "Cloudflare DNS & R2", "Vercel", "Render", "Neon", "n8n", "Resend", "Brevo"]
+    },
+    {
+      "label": "Classroom",
+      "skills": ["Cambridge CS 0478/9618", "Python Curriculum", "Google Classroom", "Replit", "Custom GPTs", "OneNote"]
+    }
+  ],
+  "profiles": [
+    {
+      "id": "email",
+      "label": "Email",
+      "handle": "connect@injamamhaque.com",
+      "url": "mailto:connect@injamamhaque.com"
+    },
+    {
+      "id": "github",
+      "label": "GitHub",
+      "handle": "github.com/injamam00155",
+      "url": "https://github.com/injamam00155"
+    },
+    {
+      "id": "linkedin",
+      "label": "LinkedIn",
+      "handle": "linkedin.com/in/injamam00155",
+      "url": "https://www.linkedin.com/in/injamam00155/"
+    },
+    {
+      "id": "orcid",
+      "label": "ORCID",
+      "handle": "0009-0006-8424-7861",
+      "url": "https://orcid.org/0009-0006-8424-7861"
+    },
+    {
+      "id": "scholar",
+      "label": "Google Scholar",
+      "handle": "60 citations",
+      "url": "https://scholar.google.com/citations?user=odHkZ7gAAAAJ"
+    },
+    {
+      "id": "scopus",
+      "label": "Scopus",
+      "handle": "Author ID 59364867200",
+      "url": "https://www.scopus.com/authid/detail.uri?authorId=59364867200"
+    },
+    {
+      "id": "researchgate",
+      "label": "ResearchGate",
+      "handle": "Injamam-Ul-Haque",
+      "url": "https://www.researchgate.net/profile/Injamam-Ul-Haque"
+    },
+    {
+      "id": "ili-social",
+      "label": "ILI Facebook & Instagram",
+      "handle": "Inspired Learning with Injamam (link coming soon)",
+      "url": "https://injamamhaque.com/#teaching",
+      "placeholder": true
+    }
+  ],
+  "publishChecklistNote": "No home address, phone number, date of birth, or referees appear on this public site or the downloadable CV."
+}

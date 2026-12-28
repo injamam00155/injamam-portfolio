@@ -1,0 +1,16 @@
+{
+  "slug": "edubot",
+  "category": "foundry",
+  "title": "EduBot University Assistant",
+  "summary": "NLP chatbot prototype answering student text enquiries regarding university programmes and campus information.",
+  "problem": "Prospective and current students frequently ask repetitive questions about university schedules and policies.",
+  "built": "A conversational chatbot notebook using text preprocessing and intent matching to respond to university-related queries.",
+  "role": "AI Intern (ADN Diginet Ltd.)",
+  "stack": ["Python", "NLTK", "NLP", "Jupyter"],
+  "status": "archived",
+  "impact": "Early precursor to the subject-specific Custom GPT tutors later built for ILI.",
+  "links": [],
+  "images": [],
+  "permissionToPublish": "Public summary approved.",
+  "isGroupProject": false
+}

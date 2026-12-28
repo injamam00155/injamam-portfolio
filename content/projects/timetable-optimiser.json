@@ -1,0 +1,16 @@
+{
+  "slug": "timetable-optimiser",
+  "category": "fde",
+  "title": "School Timetable Optimiser (CP-SAT)",
+  "summary": "Constraint-programming solver that merged Grade 9 Computer Science groups without creating teacher or room clashes.",
+  "problem": "Merging overlapping Grade 9 CS cohorts inside an existing upper-secondary timetable is error-prone by hand because every change ripples across teacher availability, lab rooms, and parallel subject blocks.",
+  "built": "A Python optimisation script built on Google OR-Tools' CP-SAT solver encoding hard clashes and soft balance constraints to generate valid merged schedules automatically.",
+  "role": "Designer and developer",
+  "stack": ["Python", "Google OR-Tools", "CP-SAT Solver", "Constraint Optimization"],
+  "status": "live",
+  "impact": "Eliminated tedious manual trial-and-error and verified conflict-free scheduling mathematically.",
+  "links": [],
+  "images": [],
+  "permissionToPublish": "Approved case study with anonymised school schedule details.",
+  "isGroupProject": false
+}

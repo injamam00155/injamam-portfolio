@@ -1,0 +1,55 @@
+{
+  "headline": "Deployments and infrastructure",
+  "summary": "How applications, APIs, background automations, and file storage are hosted, secured, and kept running reliably in production.",
+  "privacyNote": "IP addresses, admin subdomains, ports, and private dashboard screenshots are intentionally excluded from this public view.",
+  "requestFlow": [
+    {
+      "id": "client",
+      "label": "Browser / App Client",
+      "layer": "Edge entry",
+      "description": "Students, parents, teachers, or clients load the responsive Next.js interface over HTTPS with static assets cached globally."
+    },
+    {
+      "id": "cloudflare",
+      "label": "Cloudflare DNS & Edge",
+      "layer": "Routing & security",
+      "description": "Manages DNS, TLS termination, edge caching, and protection before traffic ever reaches compute origins."
+    },
+    {
+      "id": "compute",
+      "label": "Vercel / Render / Linux VPS",
+      "layer": "Runtime hosting",
+      "description": "Frontends deploy via Vercel, GitHub Pages, or Docker; Python APIs, schedulers, and self-hosted services run in isolated Docker containers on a Linux VPS behind Caddy (automatic HTTPS & HTTP/3)."
+    },
+    {
+      "id": "app",
+      "label": "Next.js & FastAPI Services",
+      "layer": "Application layer",
+      "description": "Typed API routes handle auth, form validation, payment callbacks, PDF/ID generation, and database reads/writes cleanly."
+    },
+    {
+      "id": "data",
+      "label": "Neon PostgreSQL & R2",
+      "layer": "Persistence & media",
+      "description": "Relational records persist in managed Postgres (Neon) while generated documents, assets, and uploads live in Cloudflare R2 object storage."
+    },
+    {
+      "id": "async",
+      "label": "n8n, Resend & Brevo",
+      "layer": "Async workflows",
+      "description": "Webhooks trigger Docker-hosted n8n workflows for notifications, spreadsheet syncs, and transactional emails via Resend and Brevo."
+    }
+  ],
+  "stack": [
+    { "name": "Linux VPS + Docker", "category": "Self-hosted compute", "role": "Containerized APIs, workers, and isolated runtime environments." },
+    { "name": "Caddy", "category": "Reverse proxy", "role": "Automatic HTTPS, HTTP/3, compression, and zero-downtime routing across Docker services." },
+    { "name": "n8n", "category": "Automation", "role": "Webhook-driven workflows bridging forms, notifications, and record syncs." },
+    { "name": "Cloudflare DNS & R2", "category": "Edge & storage", "role": "Domain routing, TLS, caching, and S3-compatible object storage." },
+    { "name": "Vercel", "category": "Frontend hosting", "role": "Fast previews and production deployments for Next.js web apps." },
+    { "name": "Render", "category": "Service hosting", "role": "Managed web services and lightweight background APIs." },
+    { "name": "Neon", "category": "Database", "role": "Serverless PostgreSQL with clean branch-friendly migrations." },
+    { "name": "GitHub Pages", "category": "Static hosting", "role": "Zero-overhead static sites, docs, and legacy demos." },
+    { "name": "Resend & Brevo", "category": "Email", "role": "Reliable transactional confirmation emails and automated notices." },
+    { "name": "Vast.ai, RunPod & Ollama", "category": "AI compute", "role": "On-demand cloud GPU jobs and local LLM evaluation setups." }
+  ]
+}

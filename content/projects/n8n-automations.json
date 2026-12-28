@@ -1,0 +1,16 @@
+{
+  "slug": "n8n-automations",
+  "category": "foundry",
+  "title": "n8n Automation Suite",
+  "summary": "Self-hosted Docker n8n workflows automating webhooks, spreadsheet syncs, reminders, and transactional notifications.",
+  "problem": "Repetitive operational glue work between forms, spreadsheets, databases, and email slows down small educational and dev teams.",
+  "built": "A library of modular n8n workflows running inside Docker on a Linux VPS, orchestrating retries, formatting, and Resend/Brevo alerts.",
+  "role": "Builder and maintainer",
+  "stack": ["n8n", "Docker", "Linux VPS", "Webhooks", "Resend", "Brevo"],
+  "status": "live",
+  "impact": "Automates recurring admin handoffs with transparent run logs.",
+  "links": [],
+  "images": [],
+  "permissionToPublish": "Public summary only; no dashboard screenshots, ports, or subdomains.",
+  "isGroupProject": false
+}

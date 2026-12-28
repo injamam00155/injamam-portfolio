@@ -1,0 +1,16 @@
+{
+  "slug": "data-annotation",
+  "category": "fde",
+  "title": "AI Data Annotation & Model Evaluation",
+  "summary": "Contract data annotation specialist work evaluating AI model outputs, structured rubrics, and training datasets through G2i Inc.",
+  "problem": "Production AI models depend on consistent, high-precision data annotation and human evaluation to behave reliably across complex tasks.",
+  "built": "Performed task-based data annotation, quality rubric evaluation, and structured dataset refinement under contract with G2i Inc. (May–June 2026).",
+  "role": "Data Annotation Specialist (Contract, G2i Inc.)",
+  "stack": ["Data Annotation", "Model Evaluation", "Rubric Design", "Python"],
+  "status": "archived",
+  "impact": "Built practical intuition for evaluating dataset quality, edge cases, and AI reliability.",
+  "links": [],
+  "images": [],
+  "permissionToPublish": "Approved public summary.",
+  "isGroupProject": false
+}

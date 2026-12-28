@@ -1,0 +1,16 @@
+{
+  "slug": "worksheet-generator",
+  "category": "fde",
+  "title": "Branded Worksheet Generator",
+  "summary": "Node.js document pipeline generating print-ready, ILI-branded DOCX worksheets and revision sheets automatically.",
+  "problem": "Formatting consistent classroom handouts, headers, marks allocations, and answer spaces by hand in Word wastes hours every term.",
+  "built": "A reusable Node.js generator that compiles structured content definitions directly into consistently styled, print-ready DOCX files branded for Inspired Learning with Injamam.",
+  "role": "Creator and maintainer",
+  "stack": ["Node.js", "JavaScript", "DOCX Automation", "Templates"],
+  "status": "live",
+  "impact": "Produces clean, uniform handouts in seconds instead of manual layout sessions.",
+  "links": [],
+  "images": [],
+  "permissionToPublish": "Original ILI-authored sample materials only.",
+  "isGroupProject": false
+}
