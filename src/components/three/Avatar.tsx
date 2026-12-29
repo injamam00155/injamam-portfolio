@@ -13,7 +13,7 @@ interface AvatarProps {
   glbUrl?: string | null;
 }
 
-const DEFAULT_AVATAR_GLB = "/models/injamam-avatar.glb";
+const DEFAULT_AVATAR_GLB = "/models/injamam-avatar.glb?v=6";
 
 export function Avatar({ avatarPosRef, glbUrl = DEFAULT_AVATAR_GLB }: AvatarProps) {
   const rootRef = useRef<THREE.Group>(null);

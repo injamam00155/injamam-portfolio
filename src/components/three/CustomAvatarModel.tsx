@@ -381,4 +381,4 @@ export function CustomAvatarModel({
   );
 }
 
-useGLTF.preload("/models/injamam-avatar.glb");
+useGLTF.preload("/models/injamam-avatar.glb?v=6");
