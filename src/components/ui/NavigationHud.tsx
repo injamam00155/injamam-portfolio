@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { Compass, FileText, LayoutList, RotateCcw, Sparkles, Volume2, VolumeX } from "lucide-react";
+import { Compass, FileText, LayoutList, RotateCcw, Shirt, Sparkles, Volume2, VolumeX } from "lucide-react";
 import type { SiteContent } from "@/types/portfolio";
 import { STATIONS, STATION_MAP } from "@/lib/stations";
 import { usePortfolioStore } from "@/store/usePortfolioStore";
@@ -14,6 +14,7 @@ export function NavigationHud({ site }: { site: SiteContent }) {
   const exploreMode = usePortfolioStore((s) => s.exploreMode);
   const drawerOpen = usePortfolioStore((s) => s.drawerOpen);
   const soundEnabled = usePortfolioStore((s) => s.soundEnabled);
+  const avatarOutfit = usePortfolioStore((s) => s.avatarOutfit);
   const goToStation = usePortfolioStore((s) => s.goToStation);
   const showHero = usePortfolioStore((s) => s.showHero);
   const toggleExploreMode = usePortfolioStore((s) => s.toggleExploreMode);
@@ -21,6 +22,16 @@ export function NavigationHud({ site }: { site: SiteContent }) {
   const closeDrawer = usePortfolioStore((s) => s.closeDrawer);
   const toggleSound = usePortfolioStore((s) => s.toggleSound);
   const resetCameraView = usePortfolioStore((s) => s.resetCameraView);
+  const cycleAvatarOutfit = usePortfolioStore((s) => s.cycleAvatarOutfit);
+
+  const outfitLabel =
+    avatarOutfit === "auto"
+      ? "Outfit: Auto"
+      : avatarOutfit === "casual"
+        ? "Outfit: Tee"
+        : avatarOutfit === "formal"
+          ? "Outfit: Blazer"
+          : "Outfit: Hoodie";
 
   const isDark = STATION_MAP[activeStation].isDarkMood;
 
@@ -99,6 +110,22 @@ export function NavigationHud({ site }: { site: SiteContent }) {
             <span className="hidden md:inline">
               {exploreMode ? "Walking (WASD)" : "Explore"}
             </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (soundEnabled) playClick();
+              cycleAvatarOutfit();
+            }}
+            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-medium transition ${
+              avatarOutfit !== "auto" ? "bg-indigo-600 text-white" : iconBtnCls
+            }`}
+            title="Switch avatar outfit (Auto adapts by zone)"
+            aria-label={outfitLabel}
+          >
+            <Shirt className="h-3.5 w-3.5" />
+            <span className="hidden lg:inline">{outfitLabel}</span>
           </button>
 
           <button

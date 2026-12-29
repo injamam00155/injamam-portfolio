@@ -10,7 +10,7 @@
   "email": "connect@injamamhaque.com",
   "portrait": "/images/injamam-portrait.jpg",
   "cvPdfUrl": "/Injamam_ul_Haque_CV.pdf",
-  "avatarGlbUrl": null,
+  "avatarGlbUrl": "/models/injamam-avatar.glb",
   "domains": {
     "portfolio": "https://injamamhaque.com",
     "projects": "https://injamam.dev"

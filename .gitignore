@@ -26,5 +26,6 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# local planning docs
+# local planning docs & raw character reference assets
 Portfolio website content plan.docx
+Character_Reference/

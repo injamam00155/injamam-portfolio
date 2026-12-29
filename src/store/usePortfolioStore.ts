@@ -15,6 +15,8 @@ export interface FleetStatusPayload {
   services: LiveServiceStatus[];
 }
 
+export type AvatarOutfitMode = "auto" | "casual" | "formal" | "builder";
+
 interface PortfolioState {
   activeStation: StationId;
   drawerOpen: boolean;
@@ -29,6 +31,7 @@ interface PortfolioState {
   drawerAnchor: string | null;
   liveStatus: FleetStatusPayload | null;
   walkTarget: [number, number] | null;
+  avatarOutfit: AvatarOutfitMode;
   goToStation: (id: StationId, openDrawer?: boolean, anchor?: string | null) => void;
   openDrawer: (id?: StationId) => void;
   closeDrawer: () => void;
@@ -45,6 +48,7 @@ interface PortfolioState {
   setDrawerAnchor: (anchor: string | null) => void;
   setLiveStatus: (payload: FleetStatusPayload) => void;
   setWalkTarget: (pos: [number, number] | null) => void;
+  cycleAvatarOutfit: () => void;
 }
 
 export const usePortfolioStore = create<PortfolioState>((set) => ({
@@ -61,6 +65,7 @@ export const usePortfolioStore = create<PortfolioState>((set) => ({
   drawerAnchor: null,
   liveStatus: null,
   walkTarget: null,
+  avatarOutfit: "auto",
   goToStation: (id, openDrawer = true, anchor = null) =>
     set((state) => ({
       activeStation: id,
@@ -107,4 +112,10 @@ export const usePortfolioStore = create<PortfolioState>((set) => ({
   setDrawerAnchor: (anchor) => set({ drawerAnchor: anchor }),
   setLiveStatus: (payload) => set({ liveStatus: payload }),
   setWalkTarget: (pos) => set({ walkTarget: pos }),
+  cycleAvatarOutfit: () =>
+    set((state) => {
+      const order: AvatarOutfitMode[] = ["auto", "casual", "formal", "builder"];
+      const idx = order.indexOf(state.avatarOutfit);
+      return { avatarOutfit: order[(idx + 1) % order.length] };
+    }),
 }));
