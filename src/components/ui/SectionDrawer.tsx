@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { X } from "lucide-react";
+import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import type { PortfolioData } from "@/types/portfolio";
-import { STATION_MAP } from "@/lib/stations";
+import { INTERACTIVE_STATIONS, STATION_MAP } from "@/lib/stations";
 import { usePortfolioStore } from "@/store/usePortfolioStore";
+import { playClick } from "@/lib/sound";
 import { TeachingSection } from "./sections/TeachingSection";
 import { ResearchSection } from "./sections/ResearchSection";
 import { FdeSection } from "./sections/FdeSection";
@@ -19,6 +20,8 @@ export function SectionDrawer({ data }: { data: PortfolioData }) {
   const drawerAnchor = usePortfolioStore((s) => s.drawerAnchor);
   const setDrawerAnchor = usePortfolioStore((s) => s.setDrawerAnchor);
   const closeDrawer = usePortfolioStore((s) => s.closeDrawer);
+  const goToStation = usePortfolioStore((s) => s.goToStation);
+  const soundEnabled = usePortfolioStore((s) => s.soundEnabled);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -43,6 +46,13 @@ export function SectionDrawer({ data }: { data: PortfolioData }) {
   const dark = st.isDarkMood;
   const fdeProjects = data.projects.filter((p) => p.category === "fde");
   const foundryProjects = data.projects.filter((p) => p.category === "foundry");
+  const stationIdx = INTERACTIVE_STATIONS.findIndex((s) => s.id === activeStation);
+  const prevStation =
+    stationIdx > 0 ? INTERACTIVE_STATIONS[stationIdx - 1] : null;
+  const nextStation =
+    stationIdx >= 0 && stationIdx < INTERACTIVE_STATIONS.length - 1
+      ? INTERACTIVE_STATIONS[stationIdx + 1]
+      : null;
 
   return (
     <aside
@@ -114,6 +124,66 @@ export function SectionDrawer({ data }: { data: PortfolioData }) {
           />
         )}
         {activeStation === "contact" && <ContactSection site={data.site} />}
+      </div>
+
+      {/* Guided tour footer */}
+      <div
+        className={`flex items-center justify-between gap-2 border-t px-5 py-3 text-xs ${
+          dark
+            ? "border-slate-800 bg-slate-950/90 text-slate-300"
+            : "border-slate-200/90 bg-white/85 text-slate-600"
+        }`}
+      >
+        {prevStation ? (
+          <button
+            type="button"
+            onClick={() => {
+              if (soundEnabled) playClick();
+              goToStation(prevStation.id, true);
+            }}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-medium transition ${
+              dark ? "hover:bg-slate-800" : "hover:bg-slate-100"
+            }`}
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>{prevStation.shortLabel}</span>
+          </button>
+        ) : (
+          <span />
+        )}
+
+        <span className="font-mono text-[10px] opacity-60">
+          {stationIdx + 1} / {INTERACTIVE_STATIONS.length}
+        </span>
+
+        {nextStation ? (
+          <button
+            type="button"
+            onClick={() => {
+              if (soundEnabled) playClick();
+              goToStation(nextStation.id, true);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-medium text-white shadow-sm transition hover:opacity-90"
+            style={{ backgroundColor: nextStation.accentColor }}
+          >
+            <span>Next: {nextStation.shortLabel}</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              if (soundEnabled) playClick();
+              goToStation("hub", false);
+            }}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-medium transition ${
+              dark ? "hover:bg-slate-800" : "hover:bg-slate-100"
+            }`}
+          >
+            <span>Back to Hub</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+        )}
       </div>
     </aside>
   );

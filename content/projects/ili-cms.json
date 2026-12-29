@@ -8,7 +8,7 @@
   "role": "Founder, architect, and sole developer",
   "stack": ["Next.js", "FastAPI", "PostgreSQL", "Google Sheets API", "Docker"],
   "status": "live",
-  "impact": "Centralised records across two centres while keeping a familiar spreadsheet source of truth for non-technical workflows.",
+  "impact": "Centralised rosters, attendance, and fee records for 100+ students across two centres while keeping Google Sheets as a familiar source of truth.",
   "links": [
     { "label": "Live Demo (Sample Data)", "url": "https://demo.ili-cms.injamam.dev/" }
   ],

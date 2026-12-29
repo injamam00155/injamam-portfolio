@@ -24,11 +24,45 @@ const PRESETS = [
   "Show education & certifications",
 ];
 
+const STATION_PRESETS: Partial<Record<StationId, string[]>> = {
+  teaching: [
+    "Launch the teaching simulators",
+    "What Cambridge CS levels does he teach?",
+  ],
+  research: [
+    "Walk me through CNN-BIDNet",
+    "Summarize his IEEE Access papers",
+  ],
+  fde: [
+    "What AI systems has he built?",
+    "Tell me about ILI CMS & Question Bank",
+  ],
+  foundry: [
+    "Show his n8n & automation experiments",
+    "What ML prototypes are in Foundry?",
+  ],
+  deployments: [
+    "What does he deploy on?",
+    "How does Cloudflare & Caddy route traffic?",
+  ],
+  credentials: [
+    "Show education & certifications",
+    "Summarize his industry experience",
+  ],
+};
+
 export function AiOrbGuide({ data }: { data: PortfolioData }) {
   const aiGuideOpen = usePortfolioStore((s) => s.aiGuideOpen);
   const setAiGuideOpen = usePortfolioStore((s) => s.setAiGuideOpen);
   const goToStation = usePortfolioStore((s) => s.goToStation);
+  const activeStation = usePortfolioStore((s) => s.activeStation);
   const soundEnabled = usePortfolioStore((s) => s.soundEnabled);
+
+  const contextualPrompts = STATION_PRESETS[activeStation] ?? [];
+  const displayedPresets = [
+    ...contextualPrompts,
+    ...PRESETS.filter((p) => !contextualPrompts.includes(p)),
+  ].slice(0, 5);
 
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -130,7 +164,7 @@ export function AiOrbGuide({ data }: { data: PortfolioData }) {
       </label>
 
       <div className="mt-2.5 flex flex-wrap gap-1.5">
-        {PRESETS.map((prompt) => (
+        {displayedPresets.map((prompt) => (
           <button
             key={prompt}
             type="button"

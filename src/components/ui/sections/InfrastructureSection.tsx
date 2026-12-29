@@ -148,7 +148,9 @@ export function InfrastructureSection({
                   onClick={() => setSelectedStepId(step.id)}
                   className={`flex items-center justify-between rounded-lg border px-3 py-2 text-left text-xs transition ${
                     isSelected
-                      ? "border-emerald-400 bg-emerald-500/20 text-emerald-200"
+                      ? dark
+                        ? "border-emerald-400 bg-emerald-500/20 text-emerald-200"
+                        : "border-emerald-600 bg-emerald-50 text-emerald-950 shadow-xs"
                       : dark
                         ? "border-slate-700 bg-slate-800/60 text-slate-200 hover:border-slate-600"
                         : "border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100"
@@ -183,7 +185,11 @@ export function InfrastructureSection({
               dark ? "bg-slate-800 text-slate-200" : "bg-emerald-50 text-slate-800"
             }`}
           >
-            <div className="font-semibold text-emerald-400">
+            <div
+              className={`font-semibold ${
+                dark ? "text-emerald-400" : "text-emerald-800"
+              }`}
+            >
               {activeStep.label}
             </div>
             <p className="mt-0.5">{activeStep.description}</p>

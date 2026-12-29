@@ -23,6 +23,7 @@ interface PortfolioState {
   heroDismissed: boolean;
   exploreMode: boolean;
   aiGuideOpen: boolean;
+  commandPaletteOpen: boolean;
   hoveredStation: StationId | null;
   credentialsSubTab: "about" | "experience" | "credentials";
   soundEnabled: boolean;
@@ -40,6 +41,8 @@ interface PortfolioState {
   toggleExploreMode: () => void;
   toggleAiGuide: () => void;
   setAiGuideOpen: (open: boolean) => void;
+  setCommandPaletteOpen: (open: boolean) => void;
+  toggleCommandPalette: () => void;
   setHoveredStation: (id: StationId | null) => void;
   setCredentialsSubTab: (tab: "about" | "experience" | "credentials") => void;
   toggleSound: () => void;
@@ -57,6 +60,7 @@ export const usePortfolioStore = create<PortfolioState>((set) => ({
   heroDismissed: false,
   exploreMode: false,
   aiGuideOpen: false,
+  commandPaletteOpen: false,
   hoveredStation: null,
   credentialsSubTab: "credentials",
   soundEnabled: false,
@@ -104,6 +108,9 @@ export const usePortfolioStore = create<PortfolioState>((set) => ({
       heroDismissed: true,
     })),
   setAiGuideOpen: (open) => set({ aiGuideOpen: open }),
+  setCommandPaletteOpen: (open) => set({ commandPaletteOpen: open }),
+  toggleCommandPalette: () =>
+    set((state) => ({ commandPaletteOpen: !state.commandPaletteOpen })),
   setHoveredStation: (id) => set({ hoveredStation: id }),
   setCredentialsSubTab: (tab) => set({ credentialsSubTab: tab }),
   toggleSound: () => set((state) => ({ soundEnabled: !state.soundEnabled })),

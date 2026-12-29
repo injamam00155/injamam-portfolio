@@ -547,10 +547,15 @@ function StationNode({
             className={`pointer-events-auto inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] font-medium tracking-tight shadow-sm backdrop-blur-md transition-all ${
               isActive
                 ? "scale-105 border-transparent text-white"
-                : "border-slate-900/12 bg-white/90 text-slate-800 hover:bg-white"
+                : isHovered
+                  ? "scale-105 border-slate-900/20 bg-white text-slate-900 shadow-md"
+                  : "border-slate-900/12 bg-white/90 text-slate-800 hover:bg-white"
             }`}
             style={isActive ? { backgroundColor: station.accentColor } : undefined}
           >
+            <span className="font-mono text-[9px] opacity-60">
+              {station.shortcut}
+            </span>
             <span>{station.shortLabel}</span>
             {station.id === "deployments" && onlineCount && (
               <span

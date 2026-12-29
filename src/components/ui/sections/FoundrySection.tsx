@@ -14,9 +14,13 @@ export function FoundrySection({
   dark?: boolean;
 }) {
   const [filter, setFilter] = useState<Filter>("all");
+  const [showAll, setShowAll] = useState(false);
 
   const filtered =
     filter === "all" ? projects : projects.filter((p) => p.status === filter);
+  const visibleProjects =
+    showAll || filter !== "all" ? filtered : filtered.slice(0, 4);
+  const hasMore = filter === "all" && filtered.length > 4;
 
   const headingCls = dark ? "text-white" : "text-slate-900";
   const mutedCls = dark ? "text-slate-300" : "text-slate-600";
@@ -56,7 +60,7 @@ export function FoundrySection({
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {filtered.map((proj) => (
+        {visibleProjects.map((proj) => (
           <article key={proj.slug} className={cardCls}>
             {proj.images[0] && (
               <div className="mb-2.5 overflow-hidden rounded-lg border border-slate-700/40 bg-slate-900">
@@ -121,7 +125,9 @@ export function FoundrySection({
                     href={lnk.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-medium text-amber-400 hover:underline"
+                    className={`inline-flex items-center gap-1 text-xs font-medium hover:underline ${
+                      dark ? "text-amber-400" : "text-amber-700"
+                    }`}
                   >
                     {lnk.label}
                     <ExternalLink className="h-3 w-3" />
@@ -132,6 +138,24 @@ export function FoundrySection({
           </article>
         ))}
       </div>
+
+      {hasMore && (
+        <div className="pt-1">
+          <button
+            type="button"
+            onClick={() => setShowAll((v) => !v)}
+            className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
+              dark
+                ? "border-slate-700 bg-slate-800/70 text-slate-200 hover:bg-slate-800"
+                : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+            }`}
+          >
+            {showAll
+              ? "Show fewer projects"
+              : `Show all ${filtered.length} lab & university projects`}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

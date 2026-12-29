@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { Compass, FileText, LayoutList, RotateCcw, Shirt, Sparkles, Volume2, VolumeX } from "lucide-react";
+import { Compass, FileText, LayoutList, RotateCcw, Search, Shirt, Sparkles, Volume2, VolumeX } from "lucide-react";
 import type { SiteContent } from "@/types/portfolio";
 import { STATIONS, STATION_MAP } from "@/lib/stations";
 import { usePortfolioStore } from "@/store/usePortfolioStore";
@@ -10,6 +10,7 @@ import { playClick } from "@/lib/sound";
 
 export function NavigationHud({ site }: { site: SiteContent }) {
   const activeStation = usePortfolioStore((s) => s.activeStation);
+  const hoveredStation = usePortfolioStore((s) => s.hoveredStation);
   const heroDismissed = usePortfolioStore((s) => s.heroDismissed);
   const exploreMode = usePortfolioStore((s) => s.exploreMode);
   const drawerOpen = usePortfolioStore((s) => s.drawerOpen);
@@ -19,6 +20,7 @@ export function NavigationHud({ site }: { site: SiteContent }) {
   const showHero = usePortfolioStore((s) => s.showHero);
   const toggleExploreMode = usePortfolioStore((s) => s.toggleExploreMode);
   const toggleAiGuide = usePortfolioStore((s) => s.toggleAiGuide);
+  const setCommandPaletteOpen = usePortfolioStore((s) => s.setCommandPaletteOpen);
   const closeDrawer = usePortfolioStore((s) => s.closeDrawer);
   const toggleSound = usePortfolioStore((s) => s.toggleSound);
   const resetCameraView = usePortfolioStore((s) => s.resetCameraView);
@@ -89,6 +91,7 @@ export function NavigationHud({ site }: { site: SiteContent }) {
               if (soundEnabled) playClick();
               toggleAiGuide();
             }}
+            aria-label="Ask AI orb guide"
             className="inline-flex items-center gap-1.5 rounded-full bg-[#2563eb] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-blue-500"
           >
             <Sparkles className="h-3.5 w-3.5" />
@@ -101,6 +104,7 @@ export function NavigationHud({ site }: { site: SiteContent }) {
               if (soundEnabled) playClick();
               toggleExploreMode();
             }}
+            aria-label={exploreMode ? "Exit WASD free-walk mode" : "Toggle WASD free-walk mode"}
             className={`hidden items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-medium transition md:inline-flex ${
               exploreMode ? "bg-emerald-600 text-white" : iconBtnCls
             }`}
@@ -157,8 +161,26 @@ export function NavigationHud({ site }: { site: SiteContent }) {
             )}
           </button>
 
+          <button
+            type="button"
+            onClick={() => {
+              if (soundEnabled) playClick();
+              setCommandPaletteOpen(true);
+            }}
+            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-medium transition ${iconBtnCls}`}
+            title="Quick jump (Ctrl+K / Cmd+K)"
+            aria-label="Open quick jump command palette"
+          >
+            <Search className="h-3.5 w-3.5" />
+            <span className="hidden lg:inline">Jump</span>
+            <kbd className="hidden rounded border border-current/20 px-1 py-0.2 font-mono text-[10px] opacity-70 lg:inline">
+              ⌘K
+            </kbd>
+          </button>
+
           <Link
             href="/plain"
+            aria-label="Open plain view"
             className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-medium transition ${iconBtnCls}`}
           >
             <LayoutList className="h-3.5 w-3.5" />
@@ -167,6 +189,7 @@ export function NavigationHud({ site }: { site: SiteContent }) {
 
           <Link
             href="/cv"
+            aria-label="Open public CV"
             className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-medium transition ${iconBtnCls}`}
           >
             <FileText className="h-3.5 w-3.5" />
@@ -181,7 +204,27 @@ export function NavigationHud({ site }: { site: SiteContent }) {
         </div>
       )}
 
-      {heroDismissed && activeStation === "hub" && !drawerOpen && !exploreMode && (
+      {hoveredStation && hoveredStation !== activeStation && !drawerOpen && (
+        <div className="pointer-events-none fixed inset-x-0 bottom-[4.75rem] z-20 flex justify-center px-4">
+          <div className="flex items-center gap-2 rounded-full border border-slate-900/10 bg-white/92 px-3.5 py-1.5 text-xs shadow-md backdrop-blur-md">
+            <span
+              className="h-2 w-2 rounded-full"
+              style={{ backgroundColor: STATION_MAP[hoveredStation].accentColor }}
+            />
+            <span className="font-display font-semibold text-slate-900">
+              {STATION_MAP[hoveredStation].label}
+            </span>
+            <span className="hidden text-slate-500 sm:inline">
+              — {STATION_MAP[hoveredStation].tagline}
+            </span>
+            <kbd className="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-600">
+              {STATION_MAP[hoveredStation].shortcut}
+            </kbd>
+          </div>
+        </div>
+      )}
+
+      {heroDismissed && activeStation === "hub" && !drawerOpen && !exploreMode && !hoveredStation && (
         <aside
           aria-label="Core skill cloud"
           className="pointer-events-none fixed inset-x-0 bottom-[4.5rem] z-20 hidden justify-center px-4 md:flex"
@@ -216,10 +259,10 @@ export function NavigationHud({ site }: { site: SiteContent }) {
 
       <nav
         aria-label="Studio stations"
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex justify-center px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-5"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex justify-center px-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-3 sm:pb-5"
       >
         <div
-          className={`pointer-events-auto no-scrollbar flex max-w-full items-center gap-1 overflow-x-auto rounded-full border p-1.5 shadow-lg backdrop-blur-md ${barSurface}`}
+          className={`pointer-events-auto flex max-w-full flex-wrap items-center justify-center gap-1 rounded-2xl border p-1.5 shadow-lg backdrop-blur-md sm:flex-nowrap sm:rounded-full ${barSurface}`}
         >
           {STATIONS.map((st) => {
             const isActive = activeStation === st.id;
@@ -231,12 +274,15 @@ export function NavigationHud({ site }: { site: SiteContent }) {
                   if (soundEnabled) playClick();
                   goToStation(st.id, st.id !== "hub");
                 }}
-                className={`whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition ${
+                className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-medium transition sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-xs ${
                   isActive ? "text-white shadow-sm" : iconBtnCls
                 }`}
                 style={isActive ? { backgroundColor: st.accentColor } : undefined}
               >
-                {st.shortLabel}
+                <span className="hidden font-mono text-[10px] opacity-65 sm:inline">
+                  {st.shortcut}
+                </span>
+                <span>{st.shortLabel}</span>
               </button>
             );
           })}

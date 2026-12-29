@@ -8,6 +8,7 @@ import { HeroOverlay } from "./HeroOverlay";
 import { NavigationHud } from "./NavigationHud";
 import { SectionDrawer } from "./SectionDrawer";
 import { AiOrbGuide } from "./AiOrbGuide";
+import { CommandPalette } from "./CommandPalette";
 
 const PortfolioCanvas = dynamic(
   () => import("../three/PortfolioCanvas"),
@@ -48,6 +49,7 @@ export function PortfolioExperience({ data }: { data: PortfolioData }) {
       <HeroOverlay site={data.site} />
       <AiOrbGuide data={data} />
       <SectionDrawer data={data} />
+      <CommandPalette data={data} mode="3d" />
     </main>
   );
 }

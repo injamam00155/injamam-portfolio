@@ -41,20 +41,24 @@ export function ResearchSection({
       </div>
 
       {/* Scholarly Metrics */}
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-        {[
-          { label: "IEEE Access papers", val: data.metrics.publications },
-          { label: "Google Scholar cites", val: data.metrics.googleScholarCitations },
-          { label: "Scopus citations", val: data.metrics.scopusCitations },
-          { label: "Scopus h-index", val: data.metrics.hIndex },
-        ].map((m) => (
-          <div key={m.label} className={`${cardCls} !p-3`}>
-            <div className="font-display text-xl font-semibold text-indigo-400">
-              {m.val}
+      <div className="space-y-1.5">
+        <div className="grid grid-cols-3 gap-2.5">
+          {[
+            { label: "IEEE Access papers", val: data.metrics.publications },
+            { label: "Google Scholar cites", val: data.metrics.googleScholarCitations },
+            { label: "Scopus citations", val: data.metrics.scopusCitations },
+          ].map((m) => (
+            <div key={m.label} className={`${cardCls} !p-3`}>
+              <div className="font-display text-xl font-semibold text-indigo-400">
+                {m.val}
+              </div>
+              <div className={`text-[11px] ${mutedCls}`}>{m.label}</div>
             </div>
-            <div className={`text-[11px] ${mutedCls}`}>{m.label}</div>
-          </div>
-        ))}
+          ))}
+        </div>
+        <div className={`font-mono text-[10px] ${mutedCls}`}>
+          Citation counts as of Dec 2026
+        </div>
       </div>
 
       {/* Profile Links */}

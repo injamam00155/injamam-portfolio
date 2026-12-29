@@ -29,7 +29,7 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://injamamhaque.com"),
-  title: "Injamam ul Haque — Computer Science Teacher, AI Engineer & Researcher",
+  title: "Injamam ul Haque — Computer Science Educator, Software Builder & Researcher",
   description:
     "Interactive 3D and plain portfolio of Injamam ul Haque: Cambridge CS educator, founder of Inspired Learning with Injamam, forward-deployed AI & software builder, and IEEE Access author.",
   alternates: {

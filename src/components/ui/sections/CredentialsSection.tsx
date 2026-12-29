@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { ExternalLink, Award, GraduationCap } from "lucide-react";
 import type {
   CredentialsContent,
@@ -23,6 +24,12 @@ export function CredentialsSection({
 }) {
   const subTab = usePortfolioStore((s) => s.credentialsSubTab);
   const setSubTab = usePortfolioStore((s) => s.setCredentialsSubTab);
+  const [showAllCerts, setShowAllCerts] = useState(false);
+
+  const visibleCerts = showAllCerts
+    ? credentials.certifications
+    : credentials.certifications.slice(0, 6);
+  const hasMoreCerts = credentials.certifications.length > 6;
 
   const showAbout = includeAbout && (showAllSections || subTab === "about");
   const showExperience = showAllSections || subTab === "experience";
@@ -224,7 +231,7 @@ export function CredentialsSection({
               Certifications ({credentials.certifications.length})
             </h3>
             <div className="space-y-1.5">
-              {credentials.certifications.map((cert) => (
+              {visibleCerts.map((cert) => (
                 <div
                   key={`${cert.title}-${cert.issuer}`}
                   className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white/90 px-3 py-2 text-xs"
@@ -256,6 +263,19 @@ export function CredentialsSection({
                 </div>
               ))}
             </div>
+            {hasMoreCerts && (
+              <div className="pt-1">
+                <button
+                  type="button"
+                  onClick={() => setShowAllCerts((v) => !v)}
+                  className="rounded-full border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+                >
+                  {showAllCerts
+                    ? "Show top 6 certifications"
+                    : `Show all ${credentials.certifications.length} certifications`}
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Awards */}

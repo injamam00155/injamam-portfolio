@@ -8,7 +8,7 @@
   "role": "Lead developer and deployment owner",
   "stack": ["Next.js", "Node.js", "PostgreSQL", "bKash API", "Automated PDF/ID"],
   "status": "live",
-  "impact": "Replaced manual receipt checking and hand-made badges with an automated registration-to-check-in pipeline.",
+  "impact": "Handled 1,000+ registrations end-to-end, replacing manual receipt checking and hand-made badges with automated bKash verification and digital ID issuance.",
   "links": [
     { "label": "Live Platform", "url": "https://1984.injamam.dev/" }
   ],

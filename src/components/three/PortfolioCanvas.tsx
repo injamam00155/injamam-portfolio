@@ -23,15 +23,20 @@ class WebGLErrorBoundary extends Component<
   static getDerivedStateFromError() {
     return { hasError: true };
   }
+  componentDidCatch() {
+    if (typeof window !== "undefined") {
+      window.location.replace("/plain");
+    }
+  }
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex h-full w-full flex-col items-center justify-center bg-[#eaf0f6] px-6 text-center text-[#141d2e]">
+        <div className="fixed inset-0 z-50 flex h-full w-full flex-col items-center justify-center bg-[#eaf0f6] px-6 text-center text-[#141d2e]">
           <h2 className="font-display text-2xl font-semibold">
-            3D view is unavailable on this browser
+            Opening fast plain portfolio…
           </h2>
           <p className="mt-2 max-w-md text-sm text-[#4c5b75]">
-            Your device or browser paused WebGL rendering. Every section, simulator, paper, and link is available in the fast plain view.
+            Your browser doesn&apos;t support WebGL 3D rendering. Redirecting you to the plain portfolio with every section, simulator, paper, and link.
           </p>
           <Link
             href="/plain"
@@ -56,8 +61,26 @@ export default function PortfolioCanvas({
   const [isMobile, setIsMobile] = useState(false);
   const [dpr, setDpr] = useState<number | [number, number]>([1, 2]);
   const [bloomEnabled, setBloomEnabled] = useState(true);
+  const [webglUnsupported, setWebglUnsupported] = useState(false);
 
   useEffect(() => {
+    try {
+      const testCanvas = document.createElement("canvas");
+      const gl =
+        testCanvas.getContext("webgl2") ||
+        testCanvas.getContext("webgl") ||
+        testCanvas.getContext("experimental-webgl");
+      if (!gl) {
+        setWebglUnsupported(true);
+        window.location.replace("/plain");
+        return;
+      }
+    } catch {
+      setWebglUnsupported(true);
+      window.location.replace("/plain");
+      return;
+    }
+
     const mq = window.matchMedia("(max-width: 767px), (pointer: coarse)");
     const sync = () => {
       const mobile = mq.matches;
@@ -69,6 +92,25 @@ export default function PortfolioCanvas({
     mq.addEventListener("change", sync);
     return () => mq.removeEventListener("change", sync);
   }, []);
+
+  if (webglUnsupported) {
+    return (
+      <div className="fixed inset-0 z-50 flex h-full w-full flex-col items-center justify-center bg-[#eaf0f6] px-6 text-center text-[#141d2e]">
+        <h2 className="font-display text-2xl font-semibold">
+          Opening fast plain portfolio…
+        </h2>
+        <p className="mt-2 max-w-md text-sm text-[#4c5b75]">
+          WebGL 3D is unavailable in this browser. Redirecting you to the plain portfolio.
+        </p>
+        <Link
+          href="/plain"
+          className="mt-5 rounded-full bg-[#141d2e] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#1e293b]"
+        >
+          Open plain portfolio
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <WebGLErrorBoundary>
