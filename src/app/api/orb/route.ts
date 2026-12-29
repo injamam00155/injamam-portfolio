@@ -94,11 +94,11 @@ function localAnswer(query: string, data: PortfolioData): OrbResponse {
       id: "teaching",
       score: scoreMatch(
         `${data.teaching.summary} ${data.teaching.roles.map((r) => `${r.title} ${r.organization} ${r.detail}`).join(" ")} ${data.teaching.coursesDesigned.map((c) => c.title).join(" ")}`,
-        ["teach", "ili", "glenrich", "capstone", "school", "student", "cambridge", "igcse", "simulator", "von neumann", "neumann", "trace", "pseudocode", "tutor", "onenote", "gpt", "classroom", "workshop"]
+        ["teach", "ili", "glenrich", "capstone", "school", "student", "cambridge", "igcse", "simulator", "von neumann", "neumann", "trace", "pseudocode", "tutor", "classroom", "workshop"]
       ),
       anchor: /sim|neumann|trace|cpu|register/.test(lower) ? "simulators" : null,
-      titles: ["Von Neumann Lab", "Trace Table Stepper", "6 Custom GPT Tutors"],
-      answer: `He brings 8 years of Cambridge teaching and tutoring across Physics, Chemistry, Maths, and Computer Science. He is Senior CS Teacher at Glenrich International School Uttara and founder of Inspired Learning with Injamam (2 Dhaka centres), offering OneNote hubs, 6 Custom GPT tutors, and interactive CS simulators including the full Von Neumann Lab.`,
+      titles: ["Von Neumann Lab", "Trace Table Stepper", "Structured Python Course"],
+      answer: `He brings 8 years of Cambridge teaching and tutoring across Physics, Chemistry, Maths, and Computer Science. He is Senior CS Teacher at Glenrich International School Uttara and founder of Inspired Learning with Injamam (2 Dhaka centres), designing structured Python and practical CS curricula alongside interactive simulators including the full Von Neumann Lab.`,
     },
     {
       id: "credentials",

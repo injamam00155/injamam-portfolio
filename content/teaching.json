@@ -17,7 +17,7 @@
       "title": "Founder and Instructor",
       "organization": "Inspired Learning with Injamam (ILI)",
       "period": "2023 – Present",
-      "detail": "Runs two Dhaka centres (Banasree and Shahjadpur) preparing IGCSE, O Level, AS and A Level learners across Maths, Physics, Chemistry, and Computer Science using structured OneNote notebooks, custom AI tutors, and original worksheets."
+      "detail": "Runs two Dhaka centres (Banasree and Shahjadpur) preparing IGCSE, O Level, AS and A Level learners across Maths, Physics, Chemistry, and Computer Science with structured lessons, interactive simulators, and original revision materials."
     },
     {
       "title": "Computer Science Teacher",
@@ -56,45 +56,6 @@
     {
       "title": "Excel Workshop Instructor — IUB E-Business Club",
       "detail": "Taught spreadsheet modeling, formulas, and data organisation workflows (2023)."
-    }
-  ],
-  "sampleMaterialsNote": "Original ILI revision notes and branded worksheets only — no exam-board past paper questions are published here.",
-  "iliResources": [
-    {
-      "level": "O Level",
-      "subject": "Mathematics D",
-      "oneNoteUrl": "https://1drv.ms/o/c/3740f95480c6cba5/EqXLxoBU-UAggDdrUAAAAAABY8FLwyf62ZjNLlW9v9BDmQ?e=nXs5gq",
-      "customGptUrl": "https://chatgpt.com/g/g-688a4d974ac88191bb8b0a5ccb2b9f37-caie-o-level-maths-d-inspired-learning"
-    },
-    {
-      "level": "O Level",
-      "subject": "Additional Mathematics",
-      "oneNoteUrl": "https://1drv.ms/o/c/3740f95480c6cba5/EqXLxoBU-UAggDdvUAAAAAABZ-LgGNPbZcRb2dIT3Vj_Mg?e=6obV48",
-      "customGptUrl": "https://chatgpt.com/g/g-688a55352408819193bada4a873e2240-caie-o-level-add-maths-inspired-learning"
-    },
-    {
-      "level": "A Level",
-      "subject": "Pure Maths 1 (P1)",
-      "oneNoteUrl": "https://1drv.ms/o/c/3740f95480c6cba5/EqXLxoBU-UAggDdYUAAAAAABvwTY-DtY2OLNbUof0UbQZQ?e=huOp6s",
-      "customGptUrl": "https://chatgpt.com/g/g-688a574878e88191907e2a38df909def-caie-a-level-maths-p1-inspired-learning"
-    },
-    {
-      "level": "A Level",
-      "subject": "Mechanics (M)",
-      "oneNoteUrl": "https://1drv.ms/o/c/3740f95480c6cba5/EqXLxoBU-UAggDdcUAAAAAABZsdHKvYUrQ_HXx-pucMn9A?e=DFMNca",
-      "customGptUrl": "https://chatgpt.com/g/g-689f7229503c819197bf5a9b7f873924-caie-a-level-maths-m-inspired-learning"
-    },
-    {
-      "level": "A Level",
-      "subject": "Pure Maths 3 (P3)",
-      "oneNoteUrl": "https://1drv.ms/o/c/3740f95480c6cba5/EqXLxoBU-UAggDdQUAAAAAABv8G0hksZD62vofmReTr1Ng?e=gOM5W6",
-      "customGptUrl": "https://chatgpt.com/g/g-689f70e3edb88191b1783096dfc2c2ab-caie-a-level-maths-p3-inspired-learning"
-    },
-    {
-      "level": "A Level",
-      "subject": "Probability & Statistics 1 (S1)",
-      "oneNoteUrl": "https://1drv.ms/o/c/3740f95480c6cba5/EqXLxoBU-UAggDdUUAAAAAABnWcVpNswYPad6BcF3vQoYA?e=eDDA7U",
-      "customGptUrl": "https://chatgpt.com/g/g-689f729da0988191874110a098bd5e19-caie-a-level-maths-s1-inspired-learning"
     }
   ]
 }

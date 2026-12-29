@@ -51,13 +51,6 @@ export interface TeachingContent {
   roles: { title: string; organization: string; period: string; detail: string }[];
   coursesDesigned: { title: string; audience: string; description: string }[];
   extras: { title: string; detail: string }[];
-  sampleMaterialsNote: string;
-  iliResources: {
-    level: string;
-    subject: string;
-    oneNoteUrl: string;
-    customGptUrl: string;
-  }[];
 }
 
 export interface ResearchPaper {
