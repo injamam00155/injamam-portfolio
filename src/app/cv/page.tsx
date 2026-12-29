@@ -190,7 +190,20 @@ export default function PublicCvPage() {
             <ul className="mt-2 space-y-1 text-[11px] text-slate-700">
               {data.credentials.certifications.map((c) => (
                 <li key={`${c.title}-${c.issuer}`}>
-                  • <span className="font-medium text-slate-900">{c.title}</span> — {c.issuer} ({c.date})
+                  •{" "}
+                  {c.verifyUrl ? (
+                    <a
+                      href={c.verifyUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-medium text-slate-900 underline decoration-slate-300 underline-offset-2 hover:decoration-slate-700"
+                    >
+                      {c.title}
+                    </a>
+                  ) : (
+                    <span className="font-medium text-slate-900">{c.title}</span>
+                  )}{" "}
+                  — {c.issuer} ({c.date})
                 </li>
               ))}
             </ul>
