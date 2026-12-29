@@ -67,14 +67,14 @@ export function NavigationHud({ site }: { site: SiteContent }) {
 
   return (
     <>
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-center justify-between gap-2 p-3 sm:p-5">
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-center justify-between gap-2 p-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:p-5">
         <button
           type="button"
           onClick={() => {
             if (soundEnabled) playClick();
             showHero();
           }}
-          className={`pointer-events-auto rounded-full border px-3.5 py-1.5 font-display text-sm font-semibold shadow-sm backdrop-blur-md transition ${barSurface}`}
+          className={`pointer-events-auto whitespace-nowrap rounded-full border px-3 py-1.5 font-display text-xs font-semibold shadow-sm backdrop-blur-md transition sm:px-3.5 sm:text-sm ${barSurface}`}
         >
           {site.name}
         </button>
@@ -101,15 +101,13 @@ export function NavigationHud({ site }: { site: SiteContent }) {
               if (soundEnabled) playClick();
               toggleExploreMode();
             }}
-            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-medium transition ${
+            className={`hidden items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-medium transition md:inline-flex ${
               exploreMode ? "bg-emerald-600 text-white" : iconBtnCls
             }`}
             title="Toggle WASD free-walk mode"
           >
             <Compass className="h-3.5 w-3.5" />
-            <span className="hidden md:inline">
-              {exploreMode ? "Walking (WASD)" : "Explore"}
-            </span>
+            <span>{exploreMode ? "Walking (WASD)" : "Explore"}</span>
           </button>
 
           <button
@@ -218,7 +216,7 @@ export function NavigationHud({ site }: { site: SiteContent }) {
 
       <nav
         aria-label="Studio stations"
-        className="pointer-events-none fixed inset-x-0 bottom-3 z-20 flex justify-center px-3 sm:bottom-5"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex justify-center px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-5"
       >
         <div
           className={`pointer-events-auto no-scrollbar flex max-w-full items-center gap-1 overflow-x-auto rounded-full border p-1.5 shadow-lg backdrop-blur-md ${barSurface}`}

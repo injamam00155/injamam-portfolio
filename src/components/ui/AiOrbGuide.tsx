@@ -83,7 +83,7 @@ export function AiOrbGuide({ data }: { data: PortfolioData }) {
     <div
       role="dialog"
       aria-label="AI Orb Portfolio Guide"
-      className="fixed left-4 top-16 z-40 w-[calc(100vw-2rem)] max-w-sm rounded-2xl border border-blue-200 bg-white/96 p-4 shadow-2xl backdrop-blur-md"
+      className="fixed left-4 top-16 z-40 max-h-[calc(100dvh-6rem)] w-[calc(100vw-2rem)] max-w-sm overflow-y-auto rounded-2xl border border-blue-200 bg-white/96 p-4 shadow-2xl backdrop-blur-md"
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">

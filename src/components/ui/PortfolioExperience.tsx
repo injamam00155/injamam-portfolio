@@ -42,7 +42,7 @@ export function PortfolioExperience({ data }: { data: PortfolioData }) {
   }, [setLiveStatus]);
 
   return (
-    <main className="relative h-screen w-screen overflow-hidden bg-[#eaf0f6]">
+    <main className="relative h-[100dvh] w-full overflow-hidden bg-[#eaf0f6]">
       <PortfolioCanvas avatarGlbUrl={data.site.avatarGlbUrl ?? null} />
       <NavigationHud site={data.site} />
       <HeroOverlay site={data.site} />

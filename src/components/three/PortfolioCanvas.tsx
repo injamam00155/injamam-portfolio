@@ -1,6 +1,6 @@
 "use client";
 
-import { Component, useRef, useState, type ReactNode } from "react";
+import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import * as THREE from "three";
 import { Canvas } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
@@ -53,23 +53,37 @@ export default function PortfolioCanvas({
 }) {
   const overlayRef = useRef<HTMLDivElement>(null);
   const avatarPosRef = useRef(new THREE.Vector3(0, 0, 0.2));
+  const [isMobile, setIsMobile] = useState(false);
   const [dpr, setDpr] = useState<number | [number, number]>([1, 2]);
   const [bloomEnabled, setBloomEnabled] = useState(true);
 
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px), (pointer: coarse)");
+    const sync = () => {
+      const mobile = mq.matches;
+      setIsMobile(mobile);
+      setDpr(mobile ? [1, 1.5] : [1, 2]);
+      setBloomEnabled(!mobile);
+    };
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
   return (
     <WebGLErrorBoundary>
-      <div className="relative h-full w-full overflow-hidden">
+      <div className="relative h-full w-full touch-none overflow-hidden">
         <Canvas
           shadows="percentage"
           dpr={dpr}
           camera={{ position: [0.4, 10.6, 15.2], fov: 40, near: 0.1, far: 120 }}
-          gl={{ antialias: true, powerPreference: "high-performance" }}
+          gl={{ antialias: true, powerPreference: isMobile ? "default" : "high-performance" }}
           role="img"
           aria-label="Interactive 3D courtyard portfolio map with seven navigable stations"
         >
           <PerformanceMonitor
             onDecline={() => setDpr(1)}
-            onIncline={() => setDpr([1, 2])}
+            onIncline={() => setDpr(isMobile ? [1, 1.5] : [1, 2])}
             flipflops={3}
             onFallback={() => {
               setDpr(1);

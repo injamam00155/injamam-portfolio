@@ -16,7 +16,7 @@ export function HeroOverlay({ site }: { site: SiteContent }) {
     <div className="pointer-events-none fixed inset-0 z-30 flex flex-col justify-between p-5 sm:p-8">
       <div />
 
-      <div className="pointer-events-auto max-w-xl rounded-2xl border border-slate-900/10 bg-white/88 p-6 shadow-xl backdrop-blur-md sm:p-8">
+      <div className="pointer-events-auto max-h-[calc(100dvh-2.5rem)] max-w-xl overflow-y-auto rounded-2xl border border-slate-900/10 bg-white/88 p-5 shadow-xl backdrop-blur-md sm:p-8">
         <div className="flex items-center gap-3.5">
           {site.portrait && (
             <img
@@ -69,7 +69,11 @@ export function HeroOverlay({ site }: { site: SiteContent }) {
             {site.heroSkipLabel} (open plain view)
             <ArrowUpRight className="h-3.5 w-3.5" />
           </Link>
-          <span>{site.location} · Keys 1–8 jump stations</span>
+          <span>
+            {site.location} ·{" "}
+            <span className="sm:hidden">Tap floor or station to walk</span>
+            <span className="hidden sm:inline">Keys 1–8 jump stations</span>
+          </span>
         </div>
       </div>
 

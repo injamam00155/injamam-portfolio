@@ -12,7 +12,9 @@ interface SceneRigProps {
 }
 
 export function SceneRig({ avatarPosRef }: SceneRigProps) {
-  const { camera, scene } = useThree();
+  const { camera, scene, size } = useThree();
+  const isPortrait = size.height > size.width;
+  const isNarrow = size.width < 640;
   const controlsRef = useRef<ComponentRef<typeof OrbitControls>>(null);
   const dirLightRef = useRef<THREE.DirectionalLight>(null);
   const ambientRef = useRef<THREE.AmbientLight>(null);
@@ -31,13 +33,23 @@ export function SceneRig({ avatarPosRef }: SceneRigProps) {
   const cameraVersion = usePortfolioStore((s) => s.cameraVersion);
 
   useEffect(() => {
+    if (camera instanceof THREE.PerspectiveCamera) {
+      const targetFov = isPortrait ? 50 : 40;
+      if (camera.fov !== targetFov) {
+        camera.fov = targetFov;
+        camera.updateProjectionMatrix();
+      }
+    }
+  }, [camera, isPortrait]);
+
+  useEffect(() => {
     const st = STATION_MAP[activeStation];
     bgColorRef.current.set(st.bgColor);
     fogColorRef.current.set(st.fogColor);
     lightColorRef.current.set(st.lightColor);
     ambientColorRef.current.set(st.ambientColor);
     autoFrameRef.current = true;
-  }, [activeStation, drawerOpen, cameraVersion]);
+  }, [activeStation, drawerOpen, cameraVersion, isNarrow]);
 
   useFrame((_, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05);
@@ -57,7 +69,7 @@ export function SceneRig({ avatarPosRef }: SceneRigProps) {
     } else if (autoFrameRef.current) {
       const [cx, cy, cz] = st.cameraPos;
       const [tx, ty, tz] = st.cameraTarget;
-      const drawerOffsetX = drawerOpen ? 1.5 : 0;
+      const drawerOffsetX = drawerOpen && !isNarrow ? 1.5 : 0;
       desiredCamPosRef.current.set(cx + drawerOffsetX * 0.6, cy, cz);
       desiredLookRef.current.set(tx + drawerOffsetX, ty, tz);
 
@@ -129,7 +141,7 @@ export function SceneRig({ avatarPosRef }: SceneRigProps) {
         dampingFactor={0.07}
         enablePan={false}
         minDistance={4.8}
-        maxDistance={23}
+        maxDistance={isPortrait ? 26 : 23}
         minPolarAngle={0.28}
         maxPolarAngle={Math.PI / 2.22}
         target={[0, 0.6, 0]}
